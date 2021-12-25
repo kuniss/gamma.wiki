@@ -1,3 +1,0 @@
-= Introduction to Extended Affix Grammars
-Denis Kuniß
-
