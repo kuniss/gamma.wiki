@@ -1,0 +1,23 @@
+The _extended affix grammars_ (EAGs) introduced by Watt represent a closed calculus and compensate for this disadvantage <<Watt>>. Syntax and semantics of a programming language are described in a formalism, which omits all non-relevant information - concerning the optimization, the used implementation language and other points. The comparison of the source and target language is explicit and describes the transformation function to be realized by the compiler unambiguously and in simple form. 
+
+The principal suitability of this calculus for the automatic creation of translators was already demonstrated by the compiler generator _Eta_ <<Schröer>>, which was developed in 1984, and since than had been used with many extensions in the context of courses. The choice of languages for implementation on a mainframe computer as well as the sheer size of the system made maintenance or porting almost impossible. 
+
+With Epsilon, a small experimental system with greater flexibility and controllability was to be designed and implemented in 1997 from scratch in Oberon-2 <<DeWeKaKr>> allowing to generate compilers from a uniform, formal specification.
+
+In 2019 _Epsilon_ was revived by migrating its implementation to the language D and link:https://github.com/linkrope/epsilon[published at GitHub]. It was link:https://github.com/kuniss/epsilon-ide-extensions[accompanied] by an Xtext based Eclipse plugin and VS code extension for comfortable editing.   
+
+Since 2020 the project evolves under a new name on GitHub - link:https://github.com/linkrope/gamma[_Gamma_]. 
+
+
+
+[bibliography]
+== References
+
+[[Kastens]] U.Kastens: Ordered Attribute Grammars.
+Acta Informatica, 13(3): 229-256, 1980
+
+[[Schröer]] F.W. Schröer: Eta: Ein Compiler-Generator auf Basis zweistufiger Grammatiken, Bericht 84/2, TU Berlin, Fachbereich Informatik, März 1984, 104
+
+[[Watt]] D.A. Watt: Analysis Oriented Two Level Grammars, Ph. D. thesis, Galsgow 1974
+
+[[DeWeKaKr]] Jochen Demuth, Stephan Weber, Sönke Kannapinn, Mario Kröplin: Echte Compilergenerierung - Effiziente Implementierung einer abgeschlossenen Theorie  aus der Reihe Forschungsberichte des FB Informatik, Bericht 1997/6
