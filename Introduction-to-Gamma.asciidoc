@@ -1,3 +1,5 @@
+Author: Denis Kuniß
+
 Gamma is compiler generator. It generates compilers from formal specifications. The concept of parser genrators are quite well known, they generate parser from grammar specifications. Gamma is more than that.It generates whole compilers from an extended grammar specifications.  
 
 Compilers basically realize complex partial functions: they map elements of a well-defined subset of all buildable strings into other strings; the definition and value domain of a compiler understood as a function are formal languages. The implementation of a compiler is in principle the result of the comparison of sentences of the source language and the sentences of the target target language. The number of sentences in a formal language is however potentially infinite, a compiler of this form would therefore impossible to be written down. However, the sentences of many languages can be structured in such a way that a finite structure of all sentences of a language can be derived from. These structures, called grammars, could now, since they are finite, be used constructively for the comparison in a compiler.
