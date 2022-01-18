@@ -24,29 +24,29 @@ The specification for an compiler generator must belong to the class of link:htt
 == A context-sensitive language example
 
 A quite famous context-sensitive language example which is not context-free is
-
-[example]
+____
 { a^n^b^n^c^n^ | n ≥ 1 } = { abc, aabbcc, aaabbbccc, … }
+____
 
 E.g., words of this language are "abc", "aabbcc", "aaabbbccc" and so on. The number of "a", "b" and "c" characters is always equal in a word that belongs to that language. +
 This cannot be specified by a context-free grammar!
 
 === First attempt using a context-free grammar
 
-Let's try to describe this language using a context-free grammar. We will use formalism similar to the link:https://en.wikipedia.org/wiki/Backus%E2%80%93Naur_form[BNF grammar formalism]. 
+Let's try to describe this language using a context-free grammar. We will use a formalism similar to the link:https://en.wikipedia.org/wiki/Backus%E2%80%93Naur_form[BNF grammar formalism]. 
 
-.Insuffcient context-free grammar for { a^n^b^n^c^n^ | n ≥ 1 }
-[example]
-    S: A B C. +
-    A: "a" A | . +
-    B: "b" B | . +
-	C: "c" C | . 
+____
+S: A B C. +
+A: "a" A | . +
+B: "b" B | . +
+C: "c" C | . 
+____
 
 Possible word derivation using that grammar are 
-
-[example]
+____
 S →* aaabbbccc +
 S →* aaabbc
+____
 
 Both words are part of the language defined by our context-free grammar. 
 However, the second word is not part of our context-sensitive language { a^n^b^n^c^n^ | n ≥ 1 } -- the number of "a", "b" and "c" characters are not equal! The language defined by this context free grammar has "more" words than the context-sensitive one we are looking for. 
