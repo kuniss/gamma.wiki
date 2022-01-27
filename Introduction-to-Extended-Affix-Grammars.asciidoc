@@ -36,10 +36,12 @@ This cannot be specified by a context-free grammar!
 Let's try to describe this language using a context-free grammar. We will use a formalism similar to the link:https://en.wikipedia.org/wiki/Backus%E2%80%93Naur_form[BNF grammar formalism]. 
 
 ____
-S: A B C. +
-A: "a" A | . +
-B: "b" B | . +
+```
+S: A B C. 
+A: "a" A | . 
+B: "b" B | . 
 C: "c" C | . 
+```
 ____
 
 Possible word derivation using that grammar are 
@@ -54,5 +56,97 @@ However, the second word is not part of our context-sensitive language { a^n^b^n
 So, the the context-free grammar from above is not sufficient to describe our language. We somehow need to "count" the "a", "b" and "c" characters and compare the counts.
 
 === Short excursion: Unary Numeral System
+
+The link:https://en.wikipedia.org/wiki/Unary_numeral_system[Unary Numeral System] is probably the first numeral system at all. Any child is starting to count using its fingers -- its first unary numeral system. The first humans have probably used it. And in Germany they are counting the beers in the pub that way. 
+
+Here is an example using tally marks and a second using "i" for counting:
+____
+```
+0:             0: 
+1: |           1: i
+4: ||||        4: iiii
+```
+____
+
+This kind of counting can be expressed by a context free grammar:
+
+____
+```
+N → 'i' N .
+N → .
+```
+____
+
+The nonterminal _N_ derives to either a leading 'i' followed by a recursive application of the same nonterminal _N_, or it derives to the empty alternative. The final dot just marks the end of rule, especially helful for seeing empty alternatives.
+
+This grammar defines the infinite language of all countable 'i's. Formally:
+
+____
+L(G~N~) = { i, ii, iii, ... } = { i^n^ | n ≥ 0}
+____
+
+We will come back to that later on.
+
+=== Counting as part of a context free grammar
+
+But back to our context sensitive example a^n^b^n^c^n^. As we have figured out, we need to count the "a", "b" and "c" characters to compare the equality of their counts.
+
+Let's first do it naively by setting up a context free grammar for our language which represents the number of to be recognized characters of "a", "b" and "c" as part of the nonterminal name. The number of the characters is expressed as the corresponding number of "i"s. 
+
+We would start with the _S_, the start symbol of the grammar.
+
+____
+```
+S → Ai   Bi   Ci .
+S → Aii  Bii  Cii .
+S → Aiii Biii Ciii .
+...
+```
+____
+
+We would need to add one rule for each natural number where the number of "i" behind the _A_, _B_ and _C_ nonterminal references corresponds to a natural number.
+
+The same for the _A_ rule:
+____
+```
+A    → .
+Ai   → "a" A .
+Aii  → "a" Ai . 
+Aiii → "a" Aii .
+...
+```
+____
+
+Informally, here the number of "i" on the left side of the grammar rule corrsponds to the number of recognized "a" characters when all nonterminal gets resolved. This has been done similar for rules _B_ and _C_.
+
+Yes, this leads to an infinite number of rules. So it cannot be written down! But this infinite grammar extactly defines our language in questions.
+
+Nevertheless, let's verify this on a example by writing down the grammar derivation steps for a particular sentence of our language. The example sentence is
+____
+aabbcc
+____
+
+We start at the grammars start symbol trying to derive the example sentence. The grammar rules applied for the current derivation step is given in paranthesis behind:
+
+____
+```
+S   → Aii Bii Cii
+    → aAi Bii Cii   [Aii → ”a” Ai .]
+    → aaA Bii Cii   [Ai → ”a” A .]
+    → aa Bii Cii    [A → .]
+    → aa bBi Cii    [Bii → ”b” Bi .]
+    → aa bbB Cii    [Bi → ”b” B .]
+    → aa bb Cii     [B → .]
+    → aa bb cCi     [Cii → ”c” Ci .]
+    → aa bb ccC     [Ci → ”c” C .]
+    → aa bb cc      [C → .]
+```
+____
+
+This shows that the sentence _aa bb cc_ can be derived from the start symbol _S_ and therefore this sentence is part of the language defined by the infinte grammar from above.
+
+=== Get rid of the infinity
+
+Still, the grammar is infinite. It cannot be written down. How to overcome this?
 
 _to be continued..._
