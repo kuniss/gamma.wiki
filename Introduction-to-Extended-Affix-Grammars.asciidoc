@@ -147,6 +147,129 @@ This shows that the sentence _aa bb cc_ can be derived from the start symbol _S_
 
 === Get rid of the infinity
 
-Still, the grammar is infinite. It cannot be written down. How to overcome this?
+Still, the grammar is infinite. It cannot be written down. How to overcome this? +
+To get rid of it we will apply 2 tricks.
+
+First, lets add <> parenthesis to the rule names to separate the original nonterminals from the context free grammar from the "i" counting name parts:
+
+____
+```
+S → A<i>   B<i>   C<i> .
+S → A<ii>  B<ii>  C<ii> .
+S → A<iii> B<iii> C<iii> .
+...
+```
+____
+
+The added <> paranethesis can just be taken as part of the rule names and nothing will change from grammar and sentence derivation point of view. The nonterminal names just got longer. The grammar is still inifinite.
+
+The second trick is to introduce a second grammar, called the *_Meta Grammar_*, and embedd it into the first one. ... That's where the term "two level grammar" is coming from.
+
+You probably remember the grammar for the Unary Numeral System from our excursion:
+
+____
+```
+N → 'i' N .
+N → .
+```
+____
+
+Anyone of the sequences of "i" in the grammar with <> parenthesis is a sentence of the language build by the Unary Numeral Sytem grammar.
+
+____
+```
+N →* i
+N →* ii
+N →* iii
+N →* iiii
+...
+```
+____
+
+So each occurence of "i" in the grammar with <> parenthesis could be replaced by the nonterminal _N_ if _N_ is treated as the start symbol for a sentence of the second grammar, the meta grammar. While the <> parenthesis are treated as real paranthesis separating the first grammar from the second grammar parts.
+
+If we do this for all the infinite number of grammar rules they become a finite number. 
+
+The start symbol rules of _S_
+____
+```
+S → A<i>   B<i>   C<i> .
+S → A<ii>  B<ii>  C<ii> .
+S → A<iii> B<iii> C<iii> .
+...
+```
+____
+
+shrinks together to the one following rule if sequences of "i" are substituted by the start symbol of the Unary Numeral System grammar _N_:
+
+____
+```
+S → A<N> B<N> C<N> .
+```
+____
+
+We call the grammar parts in the parenthesis an *_Affix_* and more specifc, the nonterminal of the meta grammar inside an *_Affix Variable_*. It's a variable as it stands for an arbitrary sentence of the meta grammar language. In our case it can be an arbitrary number of "i".
+
+And here a major constraint of our formalism comes into play: If an affix variable occurs several times in a rule, it must be derived to the same sentence of the meta grammar language. Here it means that all _N_ behind _A_, _B_ and _C_ must derive to the same number of "i". This coinstraint is later on ensure by the implementation of the compiler generator. We call it, the Principle of Consistent Substitution. 
+
+We do it similar for the _A_ rule as an example. It may be done similar for _B_ and _C_. They are structurally equivalent.
+____
+```
+A<>    → .
+A<i>   → "a" A .
+A<ii>  → "a" A<i> . 
+A<iii> → "a" A<ii> .
+...
+```
+____
+
+becomes 
+____
+```
+A<>    → .
+A<"i" N>   → "a" A<N> .
+```
+____
+
+That way, we got only 2 rules for _A_. Here the same constraint is applied. But as the number if "i" on the left and the right hand side of the rules are different, only part of the "i" can be substituted by an _N_ because _N_ must be derived to the same number of "i" inside one rule according to the Principle of Consistent Substitution. 
+
+So one "i" on the left hand side of the rule remains. But this just represents the counting of an "a" from the right hand side of the rule.
+
+This becomes more clear when we try to derive a sentence of the langue using our 2-level grammar. Let's try to derive again the sentence "aabbcc" as we have done already before. 
+
+Note, the rule in the brackets below are the one which got applied for the derivation step result shown on the left. So, the previous derivation state the rule got applied to is shown one line above. And, the character "ɛ" is Epsilon, the empty word. 
+
+____
+```
+S   → A<N> B<N> C<N>        [S → A<N> B<N> C<N>]
+    → A<iN>  B<N>   C<N>    [meta: N → "i" N.]
+    → A<iiN> B<N>   C<N>    [meta: N → "i" N.]
+    → A<ii>  B<N>   C<N>    [meta: N → .]
+    → A<ii>  B<iN>  C<N>    [meta: N → "i" N.]
+    → A<ii>  B<iiN> C<N>    [meta: N → "i" N.]
+    → A<ii>  B<ii>  C<N>    [meta: N → .]
+    → A<ii>  B<ii>  C<iN>   [meta: N → "i" N.]
+    → A<ii>  B<ii>  C<iiN>  [meta: N → "i" N.]
+    → A<ii>  B<ii>  C<ii>   [meta: N → .]
+    → aA<i>  B<ii>  C<ii>   [A<"i" N> → ”a” A<N> . | with N →* i ]
+    → aaA<>  B<ii>  C<ii>   [A<"i" N> → ”a” A<N> . | with N →* ɛ ]
+    → aa     B<ii>  C<ii>   [A<> → .]
+    → aa     bB<i>  C<ii>   [B<"i" N> → ”b” B<N> . | with N →* i ]
+    → aa     bbB<>  C<ii>   [B<"i" N> → ”b” B<N> . | with N →* ɛ ]
+    → aa     bb     C<ii>   [B<> → .]
+    → aa     bb     cC<i>   [C<"i" N> → ”c” C<N> . | with N →* i ]
+    → aa     bb     ccC<>   [C<"i" N> → ”c” C<N> . | with N →* ɛ ]
+    → aa     bb     cc      [C<> → .]
+```
+____
+
+So, the derivation is done the same way for a 2 level grammar as for a one level grammar, just derivation rules get applied. Some more rule steps have to be applied, however. +
+This shows that this approach is not just a trick but a formal method!
+
+The grammar with affix in paranethesis is called *_Hyper Grammar_*.
+
+=== Running the compiler generator
+
+Time to get the compiler generator to run on our example.
 
 _to be continued..._
