@@ -272,4 +272,191 @@ The grammar with affix in paranethesis is called *_Hyper Grammar_*.
 
 Time to get the compiler generator to run on our example.
 
-_to be continued..._
+The BNF like grammar of our 2-level grammar language given in the _Gamma_ grammar language notation may be looked up at link:https://github.com/kuniss/gamma/blob/strumenta-talk-2021-10/example/abc-bnf.eaglink[abc-bnf.eag]. It has the following content:
+
+```
+N = "i" N | .
+
+S<+ N: N>: A <N> B <N> C <N>.
+
+A<+ "i" N: N>: "a" A <N>.
+A<+ : N> : .
+
+B<- "i" N: N>: "b" B <N>.
+B<- : N>:.
+
+C<- "i" N: N>: "c" C <N>.
+C<- : N>: .
+```
+
+The rules of the meta grammar are given in a simple BNF syntax with the equal sign for separating the left hand side of the rule from the left hand side. Rule alternatives may be separated by the pipe operator. A rule is always finishied with a dot. Terminals are surrounded by double quotes.
+
+```
+N = "i" N | .
+```
+
+The syntax for the hyper-rule of the start symbol _S_ is very similar to the notation we used above. However, the left hand side of of the hyper-rule is separated from the right hand side of the rule by a colon. The rule is finished by a dot. 
+
+```
+S<+ N: N>: A <N> B <N> C <N>.
+```
+
+The first hyper rule nonterminal in the grammar specification is always treated as the start symbol of the grammar. It also becomes the name of the executable compiled by the D compiler.
+
+The start symbol is also requiring an output affix that gets the result of the compilation, a formal constraint of the _Gamma_ compiler generator formalism. It will be printed out on a compiler on the console. An output affix is always marked with a "+" sign. Each affix is also marked with it's affix type -- the type of the meta nonterminal it represents -- separated by a colon from the affix form. It's also called the affix signature.
+
+```
+S<+ N: N>
+```
+
+The rules for the nonterminal _A_ is similar. It is separated in two rules for the 2 needed alternatives, the rule which "counts" the "a" characters and the rule which drives to the empty word.
+
+```
+A<+ "i" N: N>: "a" A <N>.
+A<+ : N> : .
+```
+
+The string `"i" N` is a non-empty affix of the affix type _N_ representing the first rule alternative of the _N_ rule (see above). While the second rule of _A_ specifies an empty affix form, the second rule alternative of the _N_ rule. Both have the plus sign in front of, means, they represent an output affix.
+
+Hyper rule alternatives can also be specified more conise using the pipe operator as for the meta rule and by using an EBNF formalism. But about that later, in another article.
+
+In the following we have prepared an online development environment based on link:https://www.gitpod.io[Gitpod]. 
+
+Click on the following link and a development environment will be opened with the _Gamma_ compiler generator pre-compiled and the _Gamma_ grammar specification for our _abc_ grammar opened in the editor:  
+
+link:https://gitpod.io/#https://github.com/kuniss/gamma/blob/strumenta-talk-2021-10/example/abc-bnf.eag[]
+
+:note-caption: DISCLAIMER
+NOTE: A free registration at ink:https://www.gitpod.io[gitpod.io] is required when following the link!
+
+Execute the following command will generate and compile a compiler for our language as shown in the following console screen shot:
+
+[console]
+====
+    gitpod /workspace/gamma (strumenta-talk-2021-10) $ ./gamma -s example/abc-bnf.ea
+    info: Epsilon 1.02   JoDe/SteWe  22.11.96
+    info: SOAG-Evaluatorgenerator 1.06 dk 14.03.98
+    info: Analysing S
+    info: S grammar is valid
+    info: Analyser: no warnings on S's hyper-nonterminals
+    info: predicates in S: 0
+    info: ELL(1) testing S
+    info: S grammar is ELL(1)
+    info: SLAG testing S
+    info: S grammar is SLAG
+    info: LexGen writing S
+    info: ELL(1) writing S
+    info: +rc +ct
+    dmd S.d SLex.d -g include/runtime.d src/io.d src/log.d src/epsilon/soag/listacks.d
+    gitpod /workspace/gamma (strumenta-talk-2021-10) $ 
+====
+
+The compiler code will be generated in the _build/_ directory with some D source code files and associated tables. It will also compile an executable _S_ what we will go to invoke on an example to get our compiler run.
+
+:note-caption: NOTE
+NOTE: _Epsilon_ is the predecessor of _Gamma_ which originally was implemented in Module-2. It'S name is still in code... 
+
+Let's start with a good case. The compiler executable is a real Unix tool, it accepts piped input. So we can redirect input on the command line directly into the compiler executable invocation:
+
+====
+    gitpod /workspace/gamma (strumenta-talk-2021-10) $ echo aaabbbccc | ./S
+    info: S compiler (generated with epsilon)
+    i i i 
+    gitpod /workspace/gamma (strumenta-talk-2021-10) $ 
+====
+
+The innvocation does not fail with an error. The input "aaabbbccc" is part of our language. As result the compiler issues the compilation result, the numer of counted "a", "b" and "c" characters expressed as an equally numbered sequence of "i".
+
+Another example, for a sentence not part of the langue, we just remove one "c" at the end.
+
+====
+    gitpod /workspace/gamma (strumenta-talk-2021-10) $ echo aaabbbcc | ./S
+    info: S compiler (generated with epsilon)
+    error: analysis in C failed
+    stdin:2:1 
+            ^
+    info: errors detected: 1
+    gitpod /workspace/gamma (strumenta-talk-2021-10) $ 
+====
+
+The compiler run fails as expected with an error complaining that the (semantic) analysis fails for nonterminal C. Which is right as the number of "c" characters in the input sequence is not equal to the number "a" and "b" characters.
+
+NOTE: The "^" character is intended to mark the error position. This works better on real files but not quite well on piped input. Ignore it for now, please.
+
+If we remove another "b" character, we will get 2 errors: 
+
+====
+    gitpod /workspace/gamma (strumenta-talk-2021-10) $ echo aaabbcc | ./S
+    info: S compiler (generated with epsilon)
+    error: analysis in B failed
+    stdin:1:6 aaabbcc
+                ^
+    error: analysis in C failed
+    stdin:2:1 
+            ^
+    info: errors detected: 2
+    gitpod /workspace/gamma (strumenta-talk-2021-10) $ 
+====
+
+=== Semantic checks as affix specifications
+
+This makes it obvious: The count of "a" characters is always treated as the "right" count. We will not get error for a wrong number of "a" characters. This is determined by how the analysis may be formally controlled. To understand why this is the case, we need to examine the other rules for _B_ or _C_. The rules for _B_ are defined as follows: 
+
+[source]
+----
+B<- "i" N: N>: "b" B <N>.
+B<- : N>:.
+----
+
+When we look closer the only difference to the _A_ hyper-rule, beside all the _b_ characters in upper and lower case, is the minus character in front of the affix form. Here is the _A_ hyper rule again for comparision: 
+
+[source]
+----
+A<+ "i" N: N>: "a" A <N>.
+A<+ : N> : .
+----
+
+The minus character defines an affix as to be an input affix. The direction of affix, input and output, specifies the data flow of the affix values inside the compiler and implcitely define where the comparisions take place to ensure the Principle of Consistent Substitution holds true.
+
+When specifying a compiler with _Gamma_, we mainly think in terms of affix value flows which are attached to the hyper nonterminals of our grammar.
+
+Sometimes and in a first approach, it is easier to think of the alternatives of a hyper nonterminal as one method declaration: The left hand side of a rule is a method signature, output affix are ouptut paramaters. The right hand side of the rule is a method body, terminals are used to decide which alterntive to choose. 
+
+Let's examine this at the _A_ rules, first. Here, we could imagine it as the following method declaration: 
+
+[source,csharp]
+----
+void A(out N affix) {
+    if (is("a") {
+        A(affixOfRecursion)
+        affix = "i" affixOfRecursion
+    } 
+    else
+        affix = ɛ // return the empty word
+}
+----
+
+So, the _A_ method implements a recursion which in its termination case returns the empty word. And, in its recursive case it constructs the result of the current iteration by adding "i" in front of the result of the recursion.
+
+However, when looking at representing the _B_ rules as method the _affix_ parameter becomes an input parameter which needs to be decompositioned: 
+
+[source,csharp]
+----
+void B(in N affix) {
+    if (is("b") {
+        assert(affix == "i" N)
+        let ("i" affixOfRecursion) = affix // decomposition 
+        B(affixOfRecursion)
+    } 
+    else
+        assert(affix == ɛ)  // the empty word
+}
+----
+
+At the recursion case, the incoming affix gets checked to be structurally equal to sentence form corresponding to the first grammar rule alternative of the meta nonterminla _N_. And, it gets implicitelly  decompoitioned into a leading "i" and representation of an _N_ value which gets passed down into the recursion call.
+
+At the recursion termination case it is checked whether the empty word has been passed in. 
+
+That way, the whole sentence of passed in "i" gets decompositioned and checked whether for each an "b" can be counted.
+
+NOTE: This representation of the affix flow semantic and of the hyper rules as methods is a meaningful apporach to reason about the grammar specifacation. However, not alle affix dependency graphs created by affix flows can be repesented that way and result in a method-like implementation. If possible, the _Gamma_ compiler generator will generate methods in that way. However, for more sophisticated affix dependency graphs it is able to generate more elaborated affix evaluation mechanisms.
