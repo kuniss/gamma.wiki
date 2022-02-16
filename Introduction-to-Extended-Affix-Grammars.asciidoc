@@ -462,3 +462,9 @@ At the recursion termination case it is checked whether the empty word has been 
 That way, the whole sentence of passed in "i" gets deconstructed and checked whether for each a "b" can be counted.
 
 NOTE: This representation of the affix flow semantic and of the hyper rules as methods is a meaningful approach to reason about the grammar specification. However, not all affix dependency graphs created by affix flows can be represented that way and result in a method-like implementation. If possible, the _Gamma_ compiler generator will generate methods in that way. However, for more sophisticated affix dependency graphs it is able to generate more elaborated affix evaluation mechanisms.
+
+.Testing PlantUML in Asciidoc and on GitHub
+[plantuml]   
+.... 
+Bob->Alice : Greetings!
+....
