@@ -4,4 +4,5 @@
 
 [Introduction to Extended Affix Grammars](https://github.com/kuniss/gamma/wiki/Introduction-to-Extended-Affix-Grammars)
 
+[How to Specify Compilation Results](https://github.com/kuniss/gamma/wiki/How-to-Specify-Compilation-Results)
 
