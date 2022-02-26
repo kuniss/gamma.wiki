@@ -7,7 +7,34 @@ Parser generators are quite well known: They process a link:https://en.wikipedia
 
 The generated parser processes an arbitrary input text deciding whether this text is a sentence of the language described by the context free grammar the parser generator has generated the parser for. And if so, it almost generate a parse tree representing the input structurally.  
 
-image:images/parser-generator-schema.png[parser generator schema]
+ifndef::env-github[]
+[ditaa]
+....
+               /--------------------------\
+               | Context Free Grammar     |
+               |                          |
+               \--------------------------/
+                           |
+                           V
+               +--------------------------+
+               | Compiler Generator       |
+               |                          |
+               |+-----------+ +----------+|
+               || Parser    | |Evaluator ||
+               || Generator | |Generator ||
+               |+----+------+ +-----+----+| 
+               +-----|--------------|-----+  
+                     |              |
+/----------\         V              V         /----------\
+| Source   |   +-----------+  +-----------+   | Target   |
+| Language |-->| Parser    |->| Evaluator |-->| Language |
+| Input    |   +-----------+  +-----------+   | Output   |
+\----------/                                  \----------/
+....
+endif::[]
+// NOTE: if the diagram has been changed, go to kroki.io paste the new diagram description in and copy generated URL into the following image reference
+
+ifdef::env-github[image::https://kroki.io/ditaa/svg/eNqVUkEKwjAQvOcVew_SH3gRLYKgoHjqJchShDYtayIe9vHGptCkTVDnttlJZnayABGKVRaViKnAsOm0wZeBHSFCSaptFfnWkpvFglvlPRQC_ngoxHXelHkVmZq07e8NEpSokZTpKCf6z6QcmpChJbnkMpwUPZC8CG-fqrGDEU5xJ5-OGxQZDzL24M8Y0qFxHBePVyGdP89DCHasmv5n9l2pjawEw7mzdMPx2Ti-eekoF0U1mkGV4aB0bVWN4AyvozQ_ZZDn0J7Y7upe99bAr6pHazydRbDLBXxFyH4D0WSzNQ==[Compiler Generation Schema]]
 
 == The compiler generator schema
 
