@@ -81,7 +81,8 @@ To be continued...
 
 // Testing image creation
 
-[ditaa,"images/test-diagram",png]
+ifndef::env-github[]
+[ditaa]
 ....
                /--------------------------\
                | Context Free Grammar     |
@@ -104,13 +105,8 @@ To be continued...
 | Input    |   +-----------+  +-----------+   | Output   |
 \----------/                                  \----------/
 ....
-
-ifndef::env-github[]
-[ditaa]
-....
-include::images/compiler-generator-schema.ditaa[]
-....
 endif::[]
+// NOTE: if the diagram has been changed, go to kroki.io paste the new diagram description in and copy generated URL into the following image reference
 
-ifdef::env-github[image::https://g.gravizo.com/source/g?https://github.com/kuniss/gamma/wiki/images/compiler-generator-schema.ditaa[Diagram classes]]
+ifdef::env-github[image::https://kroki.io/ditaa/svg/eNqVUkEKwjAQvOcVew_SH3gRLYKgoHjqJchShDYtayIe9vHGptCkTVDnttlJZnayABGKVRaViKnAsOm0wZeBHSFCSaptFfnWkpvFglvlPRQC_ngoxHXelHkVmZq07e8NEpSokZTpKCf6z6QcmpChJbnkMpwUPZC8CG-fqrGDEU5xJ5-OGxQZDzL24M8Y0qFxHBePVyGdP89DCHasmv5n9l2pjawEw7mzdMPx2Ti-eekoF0U1mkGV4aB0bVWN4AyvozQ_ZZDn0J7Y7upe99bAr6pHazydRbDLBXxFyH4D0WSzNQ==[Compiler Generation Schema]]
 
