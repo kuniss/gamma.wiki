@@ -77,3 +77,40 @@ Term <+ Number "ENTER": Code>:
 
 
 To be continued...
+
+
+// Testing image creation
+
+[ditaa,"images/test-diagram",png]
+....
+               /--------------------------\
+               | Context Free Grammar     |
+               |                          |
+               \--------------------------/
+                           |
+                           V
+               +--------------------------+
+               | Compiler Generator       |
+               |                          |
+               |+-----------+ +----------+|
+               || Parser    | |Evaluator ||
+               || Generator | |Generator ||
+               |+----+------+ +-----+----+| 
+               +-----|--------------|-----+  
+                     |              |
+/----------\         V              V         /----------\
+| Source   |   +-----------+  +-----------+   | Target   |
+| Language |-->| Parser    |->| Evaluator |-->| Language |
+| Input    |   +-----------+  +-----------+   | Output   |
+\----------/                                  \----------/
+....
+
+ifndef::env-github[]
+[ditaa]
+....
+include::images/compiler-generator-schema.ditaa[]
+....
+endif::[]
+
+ifdef::env-github[image::https://g.gravizo.com/source/g?https://github.com/kuniss/gamma/wiki/images/compiler-generator-schema.ditaa[Diagram classes]]
+
