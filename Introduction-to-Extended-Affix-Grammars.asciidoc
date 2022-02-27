@@ -10,12 +10,41 @@ The generated parser processes an arbitrary input text deciding whether this tex
 ifndef::env-github[]
 [ditaa]
 ....
-               /--------------------------\
-               | Context Free Grammar     |
-               |                          |
-               \--------------------------/
+               /-------------------------\
+               | Context Free Grammar    |
+               |                         |
+               \-------------------------/
                            |
                            V
+               +-------------------------+
+               | Parser Generator        |
+               |                         |
+               +-------------------------+  
+                           |
+/----------\               V                /----------\
+| Source   |         +-----------+          | Parse    |
+| Language |-------->|  Parser   |--------->| Tree     |
+| Input    |         +-----------+          |          |
+\----------/                                \----------/
+....
+endif::[]
+// NOTE: if the diagram has been changed, go to kroki.io paste the new diagram description in and copy generated URL into the following image reference
+
+ifdef::env-github[image::https://kroki.io/ditaa/svg/eNqVUrsKAjEQ7PMV0wfJH9gIHoKFoFilCbJcdYmsCVjk4_XUwzzIeU65O9mZ2SyQQa1a0CJnImLjrKe7x5aJ0LEZBsOvTk1toaLqpgElgOVzUpzLpmyKyNr6wfCNGB1ZYuMdNyX_SDljAJjPmfyQLnOW7JQrIo4u8IUypzKXLlK_FSP2xvbB9IQ4cdfPEZ_F4Fsdy6fxGKaHO3sNHssUk4zJESj8QMp9ACfif08=[Parser Generation Schema]]
+
+== The compiler generator schema
+
+A compiler generator, however, consist of an parser generator accompanied with an evaluator generator. The constructed parstree built by the generated parser is passed to the generated evaluator which performs semantic checks and generates the output in the specified target language. 
+
+ifndef::env-github[]
+[ditaa]
+....
+               /--------------------------\
+               |            ?             |
+               |                          |
+               \--------------------------/
+                            |
+                            V
                +--------------------------+
                | Compiler Generator       |
                |                          |
@@ -27,20 +56,14 @@ ifndef::env-github[]
                      |              |
 /----------\         V              V         /----------\
 | Source   |   +-----------+  +-----------+   | Target   |
-| Language |-->| Parser    |->| Evaluator |-->| Language |
+| Language |-->|  Parser   |->| Evaluator |-->| Language |
 | Input    |   +-----------+  +-----------+   | Output   |
 \----------/                                  \----------/
 ....
 endif::[]
 // NOTE: if the diagram has been changed, go to kroki.io paste the new diagram description in and copy generated URL into the following image reference
 
-ifdef::env-github[image::https://kroki.io/ditaa/svg/eNqVUkEKwjAQvOcVew_SH3gRLYKgoHjqJchShDYtayIe9vHGptCkTVDnttlJZnayABGKVRaViKnAsOm0wZeBHSFCSaptFfnWkpvFglvlPRQC_ngoxHXelHkVmZq07e8NEpSokZTpKCf6z6QcmpChJbnkMpwUPZC8CG-fqrGDEU5xJ5-OGxQZDzL24M8Y0qFxHBePVyGdP89DCHasmv5n9l2pjawEw7mzdMPx2Ti-eekoF0U1mkGV4aB0bVWN4AyvozQ_ZZDn0J7Y7upe99bAr6pHazydRbDLBXxFyH4D0WSzNQ==[Compiler Generation Schema]]
-
-== The compiler generator schema
-
-A compiler generator, however, consist of an parser generator accompanied with an evaluator generator. The constructed parstree built by the generated parser is passed to the generated evaluator which performs semantic checks and generates the output in the specified target language. 
-
-image:images/compiler-gernator-schema.png[compiler generator schema]
+ifdef::env-github[image::https://kroki.io/ditaa/svg/eNqtksEKwjAMhu99ityL7A30ICKCoKB46qVIGcLcpLae8vDWbbika6eCuWX50vz7EwAWxSwbSnAUkCYLXppkYZpVeQ2FAPjhJRanuCrzc-RY_7K53i6VsbA2tbHaNfYf_4pUhKSS5JhF2Gt7N7YbgquHrnwrBFPsoDOwJMlokFxD9w0hbRpyu7BvhfQCMDaBXJka9hOtK3WTSiAcGm_Ppn-W2xenATlqWxrXTkXY6rr0ujQQBM9D-9tOfKXEz7Y80KF1U9-8g2-n7rzrcBTkmgv4GJR-AsUorqY=[Compiler Generation Schema]]
 
 However, what is the input to a compiler generator? 
 
