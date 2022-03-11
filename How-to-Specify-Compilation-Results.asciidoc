@@ -10,7 +10,7 @@ So, it's obvious that the compilation result must be expressed using these conce
 
 The simple example we want to go trough here is the recognition of an infix expression language which is mapped to an equivalent sentence of the link:https://en.wikipedia.org/wiki/Reverse_Polish_Notation[Reversed Polish Notation] (RPN). The RPN is often used in stack languages, e.g. link:https://en.wikipedia.org/wiki/Forth_(programming_language)[Forth].
 
-Let's first show an example of a  intended compilation. E.g., the add expression of the input language 
+Let's first show an example of an intended compilation. E.g., the add expression of the input language 
 
 [source]
 ----
@@ -24,7 +24,7 @@ would be equal to the RPN expression
 1 ENTER 0 ENTER ADD 1 ENTER ADD
 ----
 
-Think of it as a stack processing machine: First 1 is entered on the stack, then 0 is entered on the stack. Now the add operation is performed on the 2 top most stack elements and the result is again put on the stack. After that 1 is entered on the stack. And again the 2 top most elements on the stack are added.
+Think of the RPN expression as a stack processing machine: First `1` is entered on the stack, then `0` is entered on the stack. Now the `ADD` operation is performed on the 2 top most stack elements and the result is again put on the stack. After that `1` is entered on the stack. And again the 2 top most elements on the stack are added by applying the `ADD` operation.
 
 But the semantic of the stack machine is not of interest here. We want to compile the first expression into the second. This is very similar what real compilers do.
 
@@ -52,7 +52,7 @@ Again we restrict the terminals to 0 and 1 to get the example small.
 
 Now we want to combine both grammars into an EAG grammar to specify how  sentences of the source language are mapped to sentences of the target language.
 
-We start with the start symbol of context-free grammar and enrich it by affix parameters.
+We start with the start symbol of the context-free grammar and enrich it by an affix parameter.
 
 [source]
 ----
@@ -62,7 +62,7 @@ Expr <+ Code2: Code>:
 
 The start symbol `Expr` of the context-free grammar is annotated by the affix parameter `<+Code2: Code>`. As mentioned in the introduction the start symbol must always have exactly one output affix parameter. The plus sign specifies: it is an output affix parameter. It is followed by an affix variable of the _Code_ domain. It is a variable because it has the index `2` behind the meta rule non-terminal `Code` implying it is representing a sentence of the language defined by the _Code_ rule from the meta grammar. The index is used to differentiate potentially different sentences of the same language domain.
 
-That way, the sentences of the _Code_ language domain represented by `Code1` at `Term<Code1>` is potentially different than that represented by `Code2` at the start symbol affix. At least we do not request by this EAG grammar specification that way have to be equal.
+That way, the sentences of the _Code_ language domain represented by `Code1` at `Term<Code1>` is potentially different than that represented by `Code2` at the start symbol affix. At least we do not request by this EAG grammar specification that they have to be equal.
 
 Let's examine, how the hyper non-terminal _Term_ is defined for understanding how it is used in the context of the start symbol rule. It is defined as follows.
 
@@ -71,6 +71,118 @@ Let's examine, how the hyper non-terminal _Term_ is defined for understanding ho
 Term <+ Number "ENTER": Code>:
     number <Number>.
 ----
+
+At our example grammar a _number_ is recognized as _Term_. It is written in lower case, means, it is a lexical rule. So, no white-spaces would be expected between terminals specified in this rule. Any white-space characters would end the _number_ terminals recognition.
+
+However, in our simple grammar this is not important as _number_ recognizes only one character, either "0" or "1" as seen in the _number_ rule.
+
+[source]
+----
+number<+ "0": Number>: "0".
+number<+ "1": Number>: "1".
+----
+
+In case the hyper terminal symbol "0" is recognized -- that one on the right hand side of the rule, right from the 2nd colon -- the meta terminal "0" -- the "0" at the affix behind the "+" sign -- is "created", we say synthesized. The meta terminal "0" is part of the _Number_ domain which is defined as meta grammar rule
+
+[source]
+----
+Number = "0" | "1".
+----
+
+The meta terminal "0" is synthesized because the affix at the _number_ hyper non-terminal is an output affix, means, their affix values are consumed in the context of the occurrences of the non-terminal _number_ in other rules, e.g. at the _Term_ rule in our case.
+
+The hyper rule for _number_ can also be specified in a shorter form which will be especially helpful if the number of alternatives rises:
+
+[source]
+----
+number:
+      <+ "0": Number> "0"
+    | <+ "1": Number> "1".
+----
+
+Now, as we know how _number_ is defined, we can understand how it is applied in the context of the _Term_ rule.
+
+[source]
+----
+Term <+ Number "ENTER": Code>:
+    number <Number>.
+----
+
+Every _Term_ hyper rule application recognizes a number by applying the _number_ hyper rule which provides an affix value from the _Number_ domain. This affix value is used at the output affix of the _Term_ hyper non-terminal to synthesize the affix form `Number "ENTER"` which consists of the value represented by the affix variable `Number` and the meta terminal `"ENTER"`.
+This affix form is a sentence form of the meta non-terminal rule _Code_, we saw already above. Here the second alternative:
+
+[source]
+----
+Code = Code Code "ADD" | Number "ENTER".
+----
+
+Again we step up in the grammar, now knowing, how the hyper non-terminal _Term_ is defined, and what values its affix provides to the context of its application in other rules, e.g. in the _Expr_ hyper rule.
+
+[source]
+----
+Expr <+ Code2: Code>:
+	Term <Code1> ExprTail<Code1, Code2>
+----
+
+The affix variable `Code1` at the _Term_ hyper non-terminal in this rule is provided by an output affix. If it occurs a second time in this rule it is either consumed or needs to be compared for equality according to the principle of consistent substitution we talked about in the introduction.
+
+So, to understand what is applied, consumption or comparison for equality, we need to examine how the hyper non-terminal _ExprTail_ is defined at which affix the variable `Code1` appears the second time. _ExprTail_ is defined as 
+
+[source]
+----
+ExprTail<- Code1, + Code3>:
+    "+" Term<Code2> ExprTail<Code1 Code2 "ADD", Code3>.
+ExprTail<- Code, + Code>: .
+----
+
+The first affix of the _ExprTail_ hyper non-terminal is an input affix due to the "-" sign. This means the value of the affix is consumed inside the rule. You can imagine this like the affix value is "passed in" into the rule from the context of the _ExprTail_'s application in other rules. From that we know that in the hyper rule _Expr_ the value of the affix `Code1` is consumed when _ExprTail_ get applied. Whereas, the affix variable `Code3` gets "returned" to a rule context when _ExprTail_ is applied inside a rule.
+
+Back to the _Expr_ rule.
+
+[source]
+----
+Expr <+ Code2: Code>:
+	Term <Code1> ExprTail<Code1, Code2>
+----
+
+From examining the affix signature of the _ExprTail_ hyper non-terminal we know now, that the affix form represented by `Code1` is provided to the rule context of _Expr_ by the hyper non-terminal  _Term_. This affix form gets "passed in", means consumed by the hyper-nonterminal _ExprTail_ which itself provides the affix form represented by `Code2` to this rule context.
+
+As the output affix of the _Expr_ hyper non-nonterminal on the rule's left hand side is referencing the affix variable `Code2` too, the affix form provided by _ExprTail_ under `Code2` is passed up to _Expr_. And because _Expr_ is our start symbol, the affix form represented by `Code2` is the result of the compilation.
+
+The result of the compilation is always written out to the console.
+
+Now, while we have understood, how the affix are handled at the start symbol rule, it is valuable step down in grammar and examine the last remaining rule - _ExprTail_.
+
+[source]
+----
+ExprTail<- Code1, + Code3>:
+    "+" Term<Code2> ExprTail<Code1 Code2 "ADD", Code3>.
+ExprTail<- Code, + Code>: .
+----
+
+Before, we examined only the affix signature of that hyper non-terminal to understand what gets "passed in" to that hyper non-terminal and what "comes out".
+
+The rule _ExprTail_ consists of 2 alternatives. The first alternative first recognizes a plus "+" character at our source language followed by a _Term_ recognition (please remember, _Term_ provides an affix form in `Code2` to this rule context). Subsequently, followed by a recursive reference to the _ExprTail_ hyper non-terminal. This reference has 2 affix: `<Code1 Code2 "ADD", Code3>`. 
+
+The first one synthesizes an affix form which consists of the affix form represented by `Code1` passed in to this rule context from _ExprTail_'s application context. The second part of the synthesized affix form is the affix variable `Code2` provided by _Term_ before. The synthesized affix form is finished with the `ADD` meta terminal. This affix form matches the first alternative of the intially mentioned meta rule for _Code_ 
+
+[source]
+----
+Code = Code Code "ADD" | Number "ENTER".
+----
+
+at our meta grammar. Because, the affix domain (you may call it - the affix type) of the first affix of _ExprTail_ is _Code_. So, any synthesized affix form on that position must be a sentence form of the language created by _Code_. This is checked by the compiler generator as a compiler would check the type in static programming languages.
+
+The affix form represented by the `Code3` affix variable, at the _ExprTail_ reference on the right hand side of the rule, is provided to this rule context. And, by referencing it at the affix of the left hand side of the rule, the affix form is passed up to the application context of the hyper non-terminal _ExprTail_ at other rules.
+
+As the first alternative of the _ExprTail_ rule is specified right-recursive, a termination rule for that recursion is needed, repeated here:
+
+[source]
+----
+ExprTail<- Code, + Code>: .
+----
+
+This rule recognizes the empty word at our source language. If so, it just returns the affix from passed in and represented by the `Code` affix variable back to its context, unchanged.
 
 
 // This is different for `Code1` in `Term<Code1>` and in `ExprTail<Code1, Code2>`. How we will see later _Term_ is declared to have one output affix parameter. That means, in the context of the start symbol hyper grammar rule the sentence represented by `Code1` in `Term<Code1>` is provided to the context of the start symbol rule. On the other side 
