@@ -1,3 +1,6 @@
+:author: Denis Kuniß
+:toc:
+
 From the introduction to Extended Affix Grammars (EAG) it should become clear that the formalism of EAG in general consist of 3 conceptional parts: 
 
 - a meta grammar 
@@ -30,6 +33,8 @@ But the semantic of the stack machine is not of interest here. We want to compil
 
 First we need a meta grammar for our output language, the target language. It is given as
 
+=== The meta grammar of the target language
+
 [source]
 ----
 Code = Code Code "ADD" | Number "ENTER".
@@ -51,6 +56,8 @@ number: "0" | "1".
 Again we restrict the terminals to 0 and 1 to get the example small.
 
 Now we want to combine both grammars into an EAG grammar to specify how  sentences of the source language are mapped to sentences of the target language.
+
+=== The _Expr_ start symbol and the mandatory output affix
 
 We start with the start symbol of the context-free grammar and enrich it by an affix parameter.
 
@@ -102,6 +109,8 @@ number:
 
 Now, as we know how _number_ is defined, we can understand how it is applied in the context of the _Term_ rule.
 
+=== The _Term_ hyper rule
+
 [source]
 ----
 Term <+ Number "ENTER": Code>:
@@ -125,6 +134,8 @@ Expr <+ Code2: Code>:
 ----
 
 The affix variable `Code1` at the _Term_ hyper non-terminal in this rule is provided by an output affix. If it occurs a second time in this rule it is either consumed or needs to be compared for equality according to the principle of consistent substitution we talked about in the introduction.
+
+=== The _ExprTail_ hyper rule
 
 So, to understand what is applied, consumption or comparison for equality, we need to examine how the hyper non-terminal _ExprTail_ is defined at which affix the variable `Code1` appears the second time. _ExprTail_ is defined as 
 
@@ -183,6 +194,8 @@ ExprTail<- Code, + Code>: .
 ----
 
 This rule recognizes the empty word at our source language. If so, it just returns the affix from passed in and represented by the `Code` affix variable back to its context, unchanged.
+
+=== The affix data flow graphs
 
 So, at the end the affix data flow applied at the _ExprTail_ hyper rule is like this:
 
