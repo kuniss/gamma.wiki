@@ -184,9 +184,71 @@ ExprTail<- Code, + Code>: .
 
 This rule recognizes the empty word at our source language. If so, it just returns the affix from passed in and represented by the `Code` affix variable back to its context, unchanged.
 
+So, at the end the affix data flow applied at the _ExprTail_ hyper rule is like this:
 
-// This is different for `Code1` in `Term<Code1>` and in `ExprTail<Code1, Code2>`. How we will see later _Term_ is declared to have one output affix parameter. That means, in the context of the start symbol hyper grammar rule the sentence represented by `Code1` in `Term<Code1>` is provided to the context of the start symbol rule. On the other side 
+ifndef::env-github[]
+[ditaa]
+....
+ExprTail ‹− Code1, + Code3›꞉
 
+             |       ^ 
+             |       |
+             |       \----------------------------\
+             \-------------------\                |
+                                 |                | 
+                                 v                |
+
+    "+" Term ‹Code2›  ExprTail ‹Code1 Code2 "ADD", Code3›.
+
+                |                      ^
+                |                      |
+                \----------------------/
+
+ExprTail ‹− Code, + Code›꞉ .
+
+             |      ^
+             |      |
+             \------/
+....
+endif::[]
+// NOTE: if the diagram has been changed, go to kroki.io paste the new diagram description in and copy generated URL into the following image reference
+
+ifdef::env-github[image::https://kroki.io/ditaa/svg/eNpzrSgoCknMzFF41LDzUcckBef8lFRDHQVtMMP4UcOuV_M6ubgUkEENlI5TwC5eg104RhcPiEHVg01tjAIaQLMHG6jBFCCsqQzTIrAmJW0lhZDUolxQUIFCxwgYOgoKrkgBCA48cMgZKSg5urgo6cCDUY-Li6DjoMFKrEJM_-MIYn0uLlcs0QyLZUgkK-hhj-Y4rKI1WONLHwCn3Hir[ExprTail rule affix data flow]]
+
+And finally, we can examine the affix data flow at the _Expr_ hyper rule as follows:
+
+ifndef::env-github[]
+[ditaa]
+....
+Expr ‹+ Code2꞉ Code›꞉
+
+           ^
+           |
+           \------------------------\
+                                    |
+
+    Term ‹Code1›   ExprTail ‹Code1, Code2› 
+
+           |                  ^
+           |                  |
+           \------------------/
+....
+endif::[]
+// NOTE: if the diagram has been changed, go to kroki.io paste the new diagram description in and copy generated URL into the following image reference
+
+ifdef::env-github[image::https://kroki.io/ditaa/svg/eNpzrSgoUnjUsFNbwTk_JdXo1bxOMONRwy4gk4tLAQHikDk1yJwYXVwgBlkZblADsSgktSgX5BaQAwyBLgAKuQKdF5KYmQMX1oG4EySL4roaTFPjCMgT8oM-AI5LPzQ=[Expr rule affix data flow]]
+
+The the affix data flow per hyper rule form an affix dependency graph which is input to the Evaluator Generator mentioned in the introduction chapter. By sorting the affix dependencies topologically and in case they are cycle free an affix graph traversal can be computed during generation time which makes the compiler run very effectively.  
+
+However, the graphs may be more sophisticated than here which requires classes of generators which are able to deal with that graphs. The arbitrary class defines the type of EAG grammar it is able to deal with. The Gamma compiler generator implements 3 different classes of such evaluator generators:
+
+1. *SLEAG* – Strong Left Defined EAGs +
+For generating single pass compilers, recursive decent parser with integrated affix evaluation restricted to grammars with left defined affixes.
+2. *Single Sweep EAGs* +
+Like SLEAG but analysis of affixes in any permutation, only one visit down stream.
+3. *SOAG* - Sequential Orientable EAGs +
+Most sophisticated affix analysis technique. +
+More than a “multi pass” compiler.
 
 To be continued...
 
