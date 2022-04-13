@@ -263,5 +263,51 @@ Like SLEAG but analysis of affixes in any permutation, only one visit down strea
 Most sophisticated affix analysis technique. +
 More than a “multi pass” compiler.
 
-To be continued...
+== Running the compiler generator on the example
 
+Time to run compiler gnerator...
+
+Just click the following link. It will open a full blown VS code editor in your browser.
+
+link:https://gitpod.io/#https://github.com/kuniss/gamma/blob/strumenta-talk-2021-10/example/expr-bnf.eag[]
+
+:note-caption: DISCLAIMER
+NOTE: A free registration at link:https://www.gitpod.io[gitpod.io] is required when following the link!
+
+The compiler generator itself will already be pre-compiled. Just go to the console and run the compiler generator on the `expr-bnf.eag` example source as shown in the following console snapshot.
+
+====
+    gitpod /workspace/gamma (strumenta-talk-2021-10) $ ./gamma -s example/expr-bnf.eag 
+    info: Epsilon 1.02   JoDe/SteWe  22.11.96
+    info: SOAG-Evaluatorgenerator 1.06 dk 14.03.98
+    info: Analysing Expr
+    info: Expr grammar is valid
+    info: Analyser: no warnings on Expr's hyper-nonterminals
+    info: predicates in Expr: 0
+    info: ELL(1) testing Expr
+    info: Expr grammar is ELL(1)
+    info: SLAG testing Expr
+    info: Expr grammar is SLAG
+    info: LexGen writing Expr
+    info: ELL(1) writing Expr
+    info: +rc +ct
+    dmd Expr.d ExprLex.d -g include/runtime.d src/io.d src/log.d src/epsilon/soag/listacks.d
+    gitpod /workspace/gamma (strumenta-talk-2021-10) $
+====
+
+Now, the generated and already compiled compiler is available as `./Expr` executable. It behaves like a Unix command such that input source can just be redirect to it as an input stream:
+
+====
+    gitpod /workspace/gamma (strumenta-talk-2021-10) $ echo 1 + 0 + 1 | ./Expr 
+    info: Expr compiler (generated with epsilon)
+    1 ENTER 0 ENTER ADD 1 ENTER ADD 
+    gitpod /workspace/gamma (strumenta-talk-2021-10) $ 
+====
+
+The compiler produces the specified output in the RPN target language:
+
+----
+    1 ENTER 0 ENTER ADD 1 ENTER ADD 
+----
+
+As an exercise, you may try to add further digits to the example. Don't forget to specify them at the meta grammar as well as at the hyper grammmar! The editor will show warnings and errors in case the specification is wrong or incomplete helping to get it right.
