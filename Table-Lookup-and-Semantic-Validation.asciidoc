@@ -51,6 +51,37 @@ For simplicity reason, we restrict an identifier to consist only from characters
 
 === Predicates for operating on grammar defined data structures
 
-While we have a data structure defined, we need to defined a something to lookup an identifier at that data structure.
+While we have a data structure defined, we need to defined something to lookup an identifier at that data structure.
 
+For that we use hyper terminal rules which does not take part of syntax parsing, so, they do not derive to any terminal. They are called predicates. Here is an example:
 
+----
+Find<id, !id ";" Table>: Find<id, Table>.
+----
+
+This predicate rule gets the identifier `id` to look up passed as first affix and the table where the identifier has to be looked up in the second affix. Additionally the passed in table affix value gets decomposed into the head identifier in the table and the rest of the table. This decomposition must follow the meta grammar rules for the table non-terminal. Otherwise, an error would be reported. So, you cannot decompose the affix as `Table ';' id` as this violates the meta grammar of the `Table` meta non-terminal.
+
+The rule gets applied if and only if the identifier passed as first affix does not match the first identifier in the table. Please remember from the EAG introduction that 2 equally named affix variables in one hyper rule, like here `id`, will be compared to be structurally equal. Here a special extension to that rule is applied: If one of the equally named affix variables have a exclamation mark `!` in front of then the both affix values are compared to be unequal.
+
+In the case they are unequal, the predicate is (recursively) applied to the same identifier and the rest of the `Table` data structure (without the first identifier). So the table gets shorter and shorter with each application of the predicate rule until the last element of the table is reached or, the identifier to be looked up is found.
+
+For that case, the identifier is found, we need to specify an alternative rule which gets applied:
+
+----
+Find<id, id ";" Table>: .
+----
+
+This rule defines that if the first identifier of the given `Table` is equal to the identifier of the first affix then the empty word derives. This is equal to the fact that the predicate was applied successfully.
+
+In case the last identifier in the table is reached and it is not equal to the affix value of the first affix then the predicate will fail, as there is no rule alternative which can be applied.
+
+In fact, the specification if the `Find` rule is formally lacking the affix direction (input or output) and the meta-nonterminal domain at the second affix. Which cannot be derived automatically as for the first affix, because there a decomposition takes place. So, formally the 2 rules need to be given as
+
+----
+Find<- id, - !id ";" Table: Table>: Find<id, Table>.
+Find<- id, - id ";" Table: Table>: .
+----
+
+Predicates are very similar to Prolog predicates due to its structural decomposition. There is even back-tracking applied until all possible structural alternative paths of derivations has been applied until an empty derivation has been found or the last alternative has been failed. So, predicates has to be specified carefully.
+
+=== Applying predicates for specifying semantic validation
