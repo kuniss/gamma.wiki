@@ -19,9 +19,9 @@ The intended semantic of this language is that an identifier which gets applied 
 
 === Meta grammars for representing data structures
 
-In a compiler this is typically implemented by maintaining a table of declared identifiers which are filled up through the declaration statements. At application statements the referenced identifier is then looked up in this table. The compiler issues an error if the identifier is not in the table. 
+In a compiler this is typically implemented by maintaining a symbol table of declared identifiers which are filled up through the declaration statements. At application statements the referenced identifier is then looked up in this table. The compiler issues an error if the identifier is not in the table. 
 
-Why not follow this approach. So first, we need to represent the declared identifiers as a table. We have only context-free grammars available for expressing something. But the data structure of a table can easily be expressed as a meta grammar:
+Why not follow this approach. So first, we need to represent the declared identifiers as a symbol table. We have only context-free grammars available for expressing something. But the data structure of a table can easily be expressed as a meta grammar:
 
 ----
 Table = | id ";" Table.
@@ -84,4 +84,106 @@ Find<- id, - id ";" Table: Table>: .
 
 Predicates are very similar to Prolog predicates due to its structural decomposition. There is even back-tracking applied until all possible structural alternative paths of derivations has been applied until an empty derivation has been found or the last alternative has been failed. So, predicates has to be specified carefully.
 
+=== Constructing a symbol table for semantic validation
+
+Before we may apply the predicate, we need to setup the context-free grammar for our language as base for the appropriate hyper grammar. Obviously, the following context-free grammar will do the job:
+
+----
+DeclAppl:
+	Statements.
+
+Statements:
+  "DECL" ident Statements.
+Statements:
+  "APPL" ident Statements.
+Statements: .
+----
+
+The non-terminal `DeclAppl` is the start symbol of the grammar. It derives to `Statements`. Statements start either with a declaration statement or an application statement followed recursively again by a statement list. Or, it is an empty statement.
+
+First, we want to extend the declaration statement rule to a hyper rule by adding affix parameter specifications which constructs a table by adding the recognized identifier to a given table:
+
+----
+Statements<- Table, + Table1>:
+        "DECL" ident<id> Statements<id ";" Table, Table1>.
+----
+
+The table is given from the context of the non-terminal application as `Table` affix variable at the left hand rule side. It is an input affix as it has a minus in front of. At the first affix parameter of the `Statement` non-terminal on the right hand side of the rule the `Table` affix variable is extended by pre-pending the `id` affix variable: `id ";" Table`. The `id` affix variable is constructed at the recognition of the `ident` non-terminal.
+
+This is called a synthesized affix value. It is passed into the recursive application of the `Statements` non-terminal to recognize further statements. That way, the extended table becomes the input affix to the `Statements` non-terminal application which recognized further statements. That way, each declarations statement will add its recognized identifier to the table. 
+
+After all statements have been recognized the final empty statement rule will just give the constructed table back to its application context. Therefore the second affix at the `Statements` non-terminal is an output affix with an + in front of:
+
+----
+Statements <- Table, + Table>: .
+----
+
+E.g., one application context of the `Statements` non-terminal is the declaration statements rule. It appears here as reference on the right hadn side of the rule. So, it gets available here as `Table1` affix variable:
+
+----
+Statements<- Table, + Table1>:
+        "DECL" ident<id> Statements<id ";" Table, Table1>.
+----
+
+Which itself is passed to the context of the declaration statement rule output affix on the left hand side of the rule.
+
+The affix data flow can bee seen as follows:
+
+ifndef::env-github[]
+[ditaa]
+....
+Statements ‹−Table, + Table1›꞉
+
+                |      ^
+                |      |
+                |      \-----------------\
+                \-------------------\    |
+                                    |    |
+                                    V    |
+
+    "DECL" ident‹id› Statements‹id ";" Table, Table1›.
+
+                    |          ^
+                    |          |
+                    \----------/
+....
+endif::[]
+// NOTE: if the diagram has been changed, go to kroki.io paste the new diagram description in and copy generated URL into the following image reference. The pointer may need to be adjusted a little bit at kroki...
+
+ifdef::env-github[image::https://kroki.io/ditaa/svg/eNoLLkksSc1NzSspVnjUsPNRx6SQxKScVB0FbQUww_BRw65X8zq5uBTQQA2EisMlUYNLIkYXG4jBUI5DHS7TsYMa0pSHwZSD1Su5uDr7KClkpgBDBxg2mSnAsFAIhocXWEhByVpJARpk8ADT4-LC5xpcIYepBoe7UYJGHwDN51wA[Statements rule affix data flow]]
+
+
 === Applying predicates for specifying semantic validation
+
+The application statement hyper rule is very similar. But it does not add the recognized identifier to the table. So, the `Table` affix variable from left hand rule side is just passed into the `Statements` non-terminal reference on the right hand rule side.
+
+----
+Statements<- Table, + Table1>:
+	    "APPL" id<id> Statements<Table, Table1>.
+----
+
+But the rule is not complete! Here the language constraint must be checked that the applied identifier has been defined before. Now our `Find` predicate comes into play.
+
+As the `Table` affix variable from the rule application context, on left hand rule side, must contain all identfier declared before, we need to find the referenced identifiers in that table to satisfy the language constraint. So we are going to apply the `Find` predicate just after the `ident` non-terminal reference:
+
+----
+Statements<- Table, + Table1>:
+	    "APPL" ident<id> Find<id, Table> Statements<Table, Table1>.
+----
+
+If the identifier represented by the `id` affix value is not in the table, the predicate will fail and issue an according message.
+
+Time to try it out, to see what message is issued in error case.
+
+But first, for completness, here is the start symol rule as hyper rule:
+
+----
+DeclAppl <+ Table>:
+	Statements<, Table>
+----
+
+The start symbol has an output affix as all Gamma start symbol non-terminals. It takes the constructed table from the output affix of the `Statements` non-terminal. The first affix of the `Statements` non-terminal gets "initialized" with an empty table, therefore the comma comes immediatly after the open paranethesis.
+
+But now, time for a Gitpod session.
+
+To be continued.
