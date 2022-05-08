@@ -41,7 +41,7 @@ id* = x | id x.
 
 It is either a single character `x` or an identifier (as recursive repetition) followed by a single character. So, an identifier is a sequence of characters. The trailing asterisk `*` on the left hand rule side marks the resulting words as not being space separated when they get output.
 
-That the meta non-terminal `x` is a single character is not deducable from the `id` rule. It just was postulated as an intention. So, it remains to defined what `x` really means: 
+That the meta non-terminal `x` is a single character is not deducible from the `id` rule. It just was postulated as an intention. So, it remains to defined what `x` really means: 
 
 ----
 x = "a" | "b".
@@ -75,7 +75,7 @@ This rule defines that if the first identifier of the given `Table` is equal to 
 
 In case the last identifier in the table is reached and it is not equal to the affix value of the first affix then the predicate will fail, as there is no rule alternative which can be applied.
 
-In fact, the specification if the `Find` rule is formally lacking the affix direction (input or output) and the meta-nonterminal domain at the second affix. Which cannot be derived automatically as for the first affix, because there a decomposition takes place. So, formally the 2 rules need to be given as
+In fact, the specification if the `Find` rule is formally lacking the affix direction (input or output) and the meta non-terminal domain at the second affix. Which cannot be derived automatically as for the first affix, because there a decomposition takes place. So, formally the 2 rules need to be given as
 
 ----
 Find<- id, - !id ";" Table: Table>: Find<id, Table>.
@@ -118,7 +118,7 @@ After all statements have been recognized the final empty statement rule will ju
 Statements <- Table, + Table>: .
 ----
 
-E.g., one application context of the `Statements` non-terminal is the declaration statements rule. It appears here as reference on the right hadn side of the rule. So, it gets available here as `Table1` affix variable:
+E.g., one application context of the `Statements` non-terminal is the declaration statements rule. It appears here as reference on the right hand side of the rule. So, it gets available here as `Table1` affix variable:
 
 ----
 Statements<- Table, + Table1>:
@@ -159,7 +159,7 @@ The application statement hyper rule is very similar. But it does not add the re
 
 ----
 Statements<- Table, + Table1>:
-	    "APPL" id<id> Statements<Table, Table1>.
+	    "APPL" ident<id> Statements<Table, Table1>.
 ----
 
 But the rule is not complete! Here the language constraint must be checked that the applied identifier has been defined before. Now our `Find` predicate comes into play.
