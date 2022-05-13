@@ -381,7 +381,7 @@ link:https://gitpod.io/#https://github.com/kuniss/gamma/blob/strumenta-talk-2021
 :note-caption: DISCLAIMER
 NOTE: A free registration at ink:https://www.gitpod.io[gitpod.io] is required when following the link!
 
-Execute the following command will generate and compile a compiler for our language as shown in the following console screen shot:
+Executing the following command will generate and compile a compiler for our language as shown in the following console screen shot:
 
 [console]
 ====
