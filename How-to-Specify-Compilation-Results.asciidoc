@@ -255,11 +255,11 @@ The the affix data flow per hyper rule form an affix dependency graph which is i
 
 However, the graphs may be more sophisticated than here which requires classes of generators which are able to deal with that graphs. The arbitrary class defines the type of EAG grammar it is able to deal with. The Gamma compiler generator implements 3 different classes of such evaluator generators:
 
-1. *SLEAG* – Strong Left Defined EAGs +
+- *SLEAG* – Strong Left Defined EAGs +
 For generating single pass compilers, recursive decent parser with integrated affix evaluation restricted to grammars with left defined affixes.
-2. *Single Sweep EAGs* +
+- *Single Sweep EAGs* +
 Like SLEAG but analysis of affixes in any permutation, only one visit down stream.
-3. *SOAG* - Sequential Orientable EAGs +
+- *SOAG* - Sequential Orientable EAGs +
 Most sophisticated affix analysis technique. +
 More than a “multi pass” compiler.
 
