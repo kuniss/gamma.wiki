@@ -17,7 +17,7 @@ First, let's start with an example sentence of our source language to get a gene
 
 The intended semantic of this language is that an identifier which gets applied within an `APPL` statement needs to be declared with a `DECL` statement. This is very similar to a variable declaration and its application in a programming language.
 
-=== Meta grammars for representing data structures
+== Meta grammars for representing data structures
 
 In a compiler this is typically implemented by maintaining a symbol table of declared identifiers which are filled up through the declaration statements. At application statements the referenced identifier is then looked up in this table. The compiler issues an error if the identifier is not in the table. 
 
@@ -49,7 +49,7 @@ x = "a" | "b".
 
 For simplicity reason, we restrict an identifier to consist only from characters "a" and "b". It is easily imaginable how this rule can be extended to cover the characters of the whole alphabet.
 
-=== Predicates for operating on grammar defined data structures
+== Predicates for operating on grammar defined data structures
 
 While we have a data structure defined, we need to defined something to lookup an identifier at that data structure.
 
@@ -84,7 +84,7 @@ Find<- id, - id ";" Table: Table>: .
 
 Predicates are very similar to Prolog predicates due to its structural decomposition. There is even back-tracking applied until all possible structural alternative paths of derivations has been applied until an empty derivation has been found or the last alternative has been failed. So, predicates has to be specified carefully.
 
-=== Constructing a symbol table for semantic validation
+== Constructing a symbol table for semantic validation
 
 Before we may apply the predicate, we need to setup the context-free grammar for our language as base for the appropriate hyper grammar. Obviously, the following context-free grammar will do the job:
 
@@ -153,7 +153,7 @@ endif::[]
 ifdef::env-github[image::https://kroki.io/ditaa/svg/eNoLLkksSc1NzSspVnjUsPNRx6SQxKScVB0FbQUww_BRw65X8zq5uBTQQA2EisMlUYNLIkYXG4jBUI5DHS7TsYMa0pSHwZSD1Su5uDr7KClkpgBDBxg2mSnAsFAIhocXWEhByVpJARpk8ADT4-LC5xpcIYepBoe7UYJGHwDN51wA[`DECL` _Statements_ rule affix data flow]]
 
 
-=== Applying predicates for specifying semantic validation
+== Applying predicates for specifying semantic validation
 
 The application statement hyper rule is very similar. But it does not add the recognized identifier to the table. So, the `Table` affix variable from left hand rule side is just passed into the `Statements` non-terminal reference on the right hand rule side.
 
@@ -186,7 +186,7 @@ The start symbol has an output affix as all Gamma start symbol non-terminals. It
 
 But now, time for a Gitpod session!
 
-=== Running the compiler generator on the example
+== Running the compiler generator on the example
 
 Just click the following link. It will open a full blown VS code editor in your browser with the compiler generator precompiled.
 
@@ -301,6 +301,8 @@ endif::[]
 // NOTE: if the diagram has been changed, go to kroki.io paste the new diagram description in and copy generated URL into the following image reference. The pointer may need to be adjusted a little bit at kroki...
 
 ifdef::env-github[image::https://kroki.io/ditaa/svg/eNoLLkksSc1NzSspVnjUsPNRx6SQxKScVB0FbQUww_BRw65X8zq5uBTQQA2EisMlUYNLIkYXD4jB0IWuXBtNA3a7cNiNwiWsKwwLtwYSFEqOAQE-SgqZKcCQA4ZbZgownBTcMvNSwBwdSOCBxILh4QuUgYYtPGT1uLjwujcOvzQuH0DDTB8AG4JmFA==[APPL Statements rule affix flow]]
+
+== Changing the validation semantic of the example language
 
 Let's change the semantic of our language slightly, by allowing identifiers to be applied before being declared. This would be very similar to a 2-pass compiler. It first collects all declared identifiers into the the symbol table and in a 2nd pass verifies for all applied identifiers whether they have been declared anywhere in the code.
 
