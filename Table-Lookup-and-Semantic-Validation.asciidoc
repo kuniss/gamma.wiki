@@ -300,7 +300,7 @@ Statements ‹−Table, + Table1›꞉
 endif::[]
 // NOTE: if the diagram has been changed, go to kroki.io paste the new diagram description in and copy generated URL into the following image reference. The pointer may need to be adjusted a little bit at kroki...
 
-ifdef::env-github[image::https://kroki.io/ditaa/svg/eNoLLkksSc1NzSspVnjUsPNRx6SQxKScVB0FbQUww_BRw65X8zq5uBTQQA2EisMlUYNLIkYXD4jB0IWuXBtNA3a7cNiNwiWsKwwLtwYSFEqOAQE-SgqZKcCQA4ZbZgownBTcMvNSwBwdSOCBxILh4QuUgYYtPGT1uLjwujcOvzQuH0DDTB8AG4JmFA==[`APPL` _Statements_ rule affix data flow]]
+ifdef::env-github[image::https://kroki.io/ditaa/svg/eNoLLkksSc1NzSspVnjUsPNRx6SQxKScVB0FbQUww_BRw65X8zq5uBTQQA2EisMlUYNLIkYXD4jB0IWuXBtNA3a7cNiNwiWsKwwLtwYSFEqOAQE-SgqZKcCQA4ZbZgownBTcMvNSwBwdSOCBxILh4QuUgYYtPGT1uLjwujcOvzQuH0DDTB8AG4JmFA==[APPL Statements rule affix flow]]
 
 Let's change the semantic of our language slightly, by allowing identifiers to be applied before being declared. This would be very similar to a 2-pass compiler. It first collects all declared identifiers into the the symbol table and in a 2nd pass verifies for all applied identifiers whether they have been declared anywhere in the code.
 
@@ -336,7 +336,7 @@ Statements ‹−Table, + Table1›꞉
 endif::[]
 // NOTE: if the diagram has been changed, go to kroki.io paste the new diagram description in and copy generated URL into the following image reference. The pointer may need to be adjusted a little bit at kroki...
 
-ifdef::env-github[image::https://kroki.io/ditaa/svg/eNoLLkksSc1NzSspVnjUsPNRx6SQxKScVB0FbQUww_BRw65X8zq5uBTQQA2EisMlUYNLIkYXF4jB0IKqVhtVNXZb8IEa0rWEQbSA9Sg5BgT4KClkpgBDCxhWmSnAsFFwy8xLAXN0EAGmEAwPVKAUNEDhsnpcXHicBwxSOIEmjV9bDRKbGG3QsNXHESf6XAA9YG92[`APPL` _Statements_ rule affix data flow, 2-pass like]]
+ifdef::env-github[image::https://kroki.io/ditaa/svg/eNoLLkksSc1NzSspVnjUsPNRx6SQxKScVB0FbQUww_BRw65X8zq5uBTQQA2EisMlUYNLIkYXF4jB0IKqVhtVNXZb8IEa0rWEQbSA9Sg5BgT4KClkpgBDCxhWmSnAsFFwy8xLAXN0EAGmEAwPVKAUNEDhsnpcXHicBwxSOIEmjV9bDRKbGG3QsNXHESf6XAA9YG92[2-pass like APPL Statements rule affix flow]]
 
 In the background another evaluator generator is applied, because the simple one-pass like evaluator generator SLEAG is not sufficient anymore. Instead the Single-Sweep evaluator generator is applied as it is seen in the following console trace:
 
