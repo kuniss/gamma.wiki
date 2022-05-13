@@ -150,7 +150,7 @@ Statements ‹−Table, + Table1›꞉
 endif::[]
 // NOTE: if the diagram has been changed, go to kroki.io paste the new diagram description in and copy generated URL into the following image reference. The pointer may need to be adjusted a little bit at kroki...
 
-ifdef::env-github[image::https://kroki.io/ditaa/svg/eNoLLkksSc1NzSspVnjUsPNRx6SQxKScVB0FbQUww_BRw65X8zq5uBTQQA2EisMlUYNLIkYXG4jBUI5DHS7TsYMa0pSHwZSD1Su5uDr7KClkpgBDBxg2mSnAsFAIhocXWEhByVpJARpk8ADT4-LC5xpcIYepBoe7UYJGHwDN51wA[Statements rule affix data flow]]
+ifdef::env-github[image::https://kroki.io/ditaa/svg/eNoLLkksSc1NzSspVnjUsPNRx6SQxKScVB0FbQUww_BRw65X8zq5uBTQQA2EisMlUYNLIkYXG4jBUI5DHS7TsYMa0pSHwZSD1Su5uDr7KClkpgBDBxg2mSnAsFAIhocXWEhByVpJARpk8ADT4-LC5xpcIYepBoe7UYJGHwDN51wA[`DECL` _Statements_ rule affix data flow]]
 
 
 === Applying predicates for specifying semantic validation
@@ -184,6 +184,196 @@ DeclAppl <+ Table>:
 
 The start symbol has an output affix as all Gamma start symbol non-terminals. It takes the constructed table from the output affix of the `Statements` non-terminal. The first affix of the `Statements` non-terminal gets "initialized" with an empty table, therefore the comma comes immediatly after the open paranethesis.
 
-But now, time for a Gitpod session.
+But now, time for a Gitpod session!
 
-To be continued.
+=== Running the compiler generator on the example
+
+Just click the following link. It will open a full blown VS code editor in your browser with the compiler generator precompiled.
+
+link:https://gitpod.io/#https://gitpod.io/#https://github.com/kuniss/gamma/blob/tutorial-examples/example/decl-appl-bnf.eag[]
+
+:note-caption: DISCLAIMER
+NOTE: A free registration at link:https://www.gitpod.io[gitpod.io] is required when following the link!
+
+Executing the following command will generate and compile a compiler for our language as shown in the following console screen shot:
+
+[console]
+====
+  gitpod /workspace/gamma (tutorial-examples) $ ./gamma -s example/decl-appl-bnf.eag 
+  info: Epsilon 1.02   JoDe/SteWe  22.11.96
+  info: SOAG-Evaluatorgenerator 1.06 dk 14.03.98
+  info: Analysing DeclAppl
+  info: DeclAppl grammar is valid
+  info: Analyser: no warnings on DeclAppl's hyper-nonterminals
+  info: predicates in DeclAppl: 1
+  info: ELL(1) testing DeclAppl
+  info: DeclAppl grammar is ELL(1)
+  info: SLAG testing DeclAppl
+  info: DeclAppl grammar is SLAG
+  info: LexGen writing DeclAppl
+  info: ELL(1) writing DeclAppl
+  info: +rc +ct
+  dmd DeclAppl.d DeclApplLex.d -g include/runtime.d src/io.d src/log.d src/epsilon/soag/listacks.d
+  gitpod /workspace/gamma (tutorial-examples) $
+====
+
+Now, let the generated compiler run on the example _test/decl-appl/test1_. It should produce the following output:
+
+[console]
+====
+  gitpod /workspace/gamma (tutorial-examples) $ ./DeclAppl test/decl-appl/test1 
+  info: DeclAppl compiler (generated with epsilon)
+  aba ; ab ; 
+  gitpod /workspace/gamma (tutorial-examples) $
+====
+
+Open the file _test/decl-appl/test1_. It just defines the 2 identifier `aba` and `ab` using `DECL` statements.
+
+----
+DECL ab
+DECL aba
+
+APPL aba
+APPL ab
+----
+
+Open a second file with the name _test/decl-appl/test3_. It contains the same declarations, but in a different order. First the identifiers get applied, afterwards they get declared.
+
+----
+APPL aba
+APPL ab
+
+DECL ab
+DECL aba
+----
+
+Now the compilation fails with semantic errors as visible in the following console screen shot:
+
+[console]
+====
+  gitpod /workspace/gamma (tutorial-examples) $ ./DeclAppl test/decl-appl/test3
+  info: DeclAppl compiler (generated with epsilon)
+  error: predicate 'Find' failed
+  test/decl-appl/test3:2:1 APPL ab
+                          ^
+  error: predicate 'Find' failed
+  test/decl-appl/test3:4:1 DECL ab
+                          ^
+  info: errors detected: 2
+  gitpod /workspace/gamma (tutorial-examples) $
+====
+
+The `Find` predicate fails as it cannot find the declared identifiers because they are added to the symbol table by later `DECL` statements.
+
+:note-caption: DISCLAIMER
+NOTE: Currently, there is an issue with error positions. They are not correct and are pointing to the next symbol after the error which may be several lines below. See according link:https://github.com/linkrope/gamma/issues/6[issue #6] at GitHub.
+
+When we look at the `APPL` _Statement_ rule we see why it behaves that way.
+
+----
+Statements<- Table, + Table1>:
+	    "APPL" ident<id> Find<id, Table> Statements<Table, Table1>.
+----
+
+The `APPL` _Statement_ rule applies the `Find` predicate by passing the `Table` affix from the rule application context. The table content from that context contains only the declaration statements which has been recognized before this `APPL` statement.
+
+The affix flow is as follows:
+
+ifndef::env-github[]
+[ditaa]
+....
+Statements ‹−Table, + Table1›꞉
+
+                |      ^
+                |      |
+                |      \-------------------------\
+                \-------------+-------------\    |
+                              |             |    |
+                              V             V    |
+
+    "APPL" ident‹id› Find‹id, Table› Statements‹Table, Table1›.
+
+                     |     ^
+                     |     |
+                     \-----/
+....
+endif::[]
+// NOTE: if the diagram has been changed, go to kroki.io paste the new diagram description in and copy generated URL into the following image reference. The pointer may need to be adjusted a little bit at kroki...
+
+ifdef::env-github[image::https://kroki.io/ditaa/svg/eNoLLkksSc1NzSspVnjUsPNRx6SQxKScVB0FbQUww_BRw65X8zq5uBTQQA2EisMlUYNLIkYXD4jB0IWuXBtNA3a7cNiNwiWsKwwLtwYSFEqOAQE-SgqZKcCQA4ZbZgownBTcMvNSwBwdSOCBxILh4QuUgYYtPGT1uLjwujcOvzQuH0DDTB8AG4JmFA==[`APPL` _Statements_ rule affix data flow]]
+
+Let's change the semantic of our language slightly, by allowing identifiers to be applied before being declared. This would be very similar to a 2-pass compiler. It first collects all declared identifiers into the the symbol table and in a 2nd pass verifies for all applied identifiers whether they have been declared anywhere in the code.
+
+For that we just need to change the affix variable which gets passed in into the `Find` predicate:
+
+----
+Statements<- Table, + Table1>:
+	    "APPL" ident<id> Find<id, Table1> Statements<Table, Table1>.
+----
+
+What's different now? We now use the affix variable `Table1` constructed through the trailing `Statement` hyper non-terminal which has recognized all statement until the end and therefore this affix contains all declared identifiers until the end of the text.
+
+Here is how the affix flow looks like now:
+
+ifndef::env-github[]
+[ditaa]
+....
+Statements ‹−Table, + Table1›꞉
+
+                |      ^
+                |      |
+                |      \-------------------------\
+                \-------------+-------------\    |
+                                            |    |
+                                            V    |
+
+    "APPL" ident‹id› Find‹id, Table1› Statements‹Table, Table1›.
+
+                     |     ^    ^                 |
+                     |     |    |                 |
+                     \-----/    \-----------------/
+....
+endif::[]
+// NOTE: if the diagram has been changed, go to kroki.io paste the new diagram description in and copy generated URL into the following image reference. The pointer may need to be adjusted a little bit at kroki...
+
+ifdef::env-github[image::https://kroki.io/ditaa/svg/eNoLLkksSc1NzSspVnjUsPNRx6SQxKScVB0FbQUww_BRw65X8zq5uBTQQA2EisMlUYNLIkYXF4jB0IKqVhtVNXZb8IEa0rWEQbSA9Sg5BgT4KClkpgBDCxhWmSnAsFFwy8xLAXN0EAGmEAwPVKAUNEDhsnpcXHicBwxSOIEmjV9bDRKbGG3QsNXHESf6XAA9YG92[`APPL` _Statements_ rule affix data flow, 2-pass like]]
+
+In the background another evaluator generator is applied, because the simple one-pass like evaluator generator SLEAG is not sufficient anymore. Instead the Single-Sweep evaluator generator is applied as it is seen in the following console trace:
+
+[console]
+====
+  gitpod /workspace/gamma (tutorial-examples) $ ./gamma -s example/decl-appl-bnf.eag 
+  info: Epsilon 1.02   JoDe/SteWe  22.11.96
+  info: SOAG-Evaluatorgenerator 1.06 dk 14.03.98
+  info: Analysing DeclAppl
+  info: DeclAppl grammar is valid
+  info: Analyser: no warnings on DeclAppl's hyper-nonterminals
+  info: predicates in DeclAppl: 1
+  info: ELL(1) testing DeclAppl
+  info: DeclAppl grammar is ELL(1)
+  info: SLAG testing DeclAppl
+  error: not left-defining
+  example/decl-appl-bnf.eag:17:27     Statements<- Table, + Table1>:
+                                                            ^
+  info: DeclAppl grammar is no LAG
+  info: single-sweep testing DeclAppl
+  info: DeclAppl grammar is single sweep
+  info: LexGen writing DeclAppl
+  info: single-sweep writing DeclAppl
+  info: +rc +ct
+  info: ELL(1) writing parser of DeclAppl
+  info: -rc -ct
+  dmd DeclAppl.d DeclApplEval.d DeclApplLex.d -g include/runtime.d src/io.d src/log.d src/epsilon/soag/listacks.d
+  gitpod /workspace/gamma (tutorial-examples) $
+====
+
+However, it is not necessary to run the compiler generator by hand every time the grammar has been changed. If the EAG Language Extension Pack is installed (can be obtained from link:https://marketplace.visualstudio.com/items?itemName=Grammarcraft.epsilon-eag-extension-pack[VS Code Marketplace] or from link:https://open-vsx.org/extension/grammarcraft/epsilon-eag-extension-pack[Eclipse OpenVSX Registry] for Gitpod) then you will find the ready-to-run compiler at the _build_ directory, such that the following can be done:
+
+[console]
+====
+  gitpod /workspace/gamma (tutorial-examples) $ cd build/
+  gitpod /workspace/gamma/build (tutorial-examples) $ ./DeclAppl ../test/decl-appl/test3
+  info: DeclAppl compiler (generated with epsilon)
+  aba ; ab ; 
+  gitpod /workspace/gamma/build (tutorial-examples) $
+====
