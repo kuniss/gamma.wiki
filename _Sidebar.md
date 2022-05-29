@@ -8,3 +8,5 @@
 
 [Table Lookup and Semantic Validation](https://github.com/kuniss/gamma/wiki/Table-Lookup-and-Semantic-Validation)
 
+[Writing Concise Grammar Specifications](https://github.com/kuniss/gamma/wiki/Writing-concise-grammar-specifications)
+
