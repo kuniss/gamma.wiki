@@ -1,1 +1,243 @@
-TODO
+:author: Denis Kuniß
+:toc:
+
+The previous tutorials have used quite verbose grammar specification syntax to let the reader concentrate on the new approach of the Extended Affix Grammars while knowing how context-free grammars are noted in a BNF like syntax.
+
+This, however, comes with some superfluous repetitions and requires additional non-terminals which can be omitted by using EBNF like hyper grammar specifications. 
+
+But first some other valuable short-hands for concise grammar specifications.  
+
+== Shorthand affix domain declarations
+
+At affix signature declarations (e.g., at the left hand side of a rule definition) almost the meta non-terminal domain must be given, separated by a semicolon. It's very similar to a type definition in a programming language. E.g.
+
+----
+DeclAppl <+ Table: Table>:
+    Statements<, Table>
+.
+----
+
+Here, the output affix on the left hand side of the _DeclAppl_ rule declares that the synthesized affix form must be in the _Table_ domain. Means, the affix form used at that affix position must be derivable by the _Table_ meta rule.
+
+However, if the affix form is just an affix variable and not a real sentence form, what is quite often the case in EAG grammar specifications, the affix domain declaration can be omitted. It will be automatically derived from the affix variable name. So, the equivalent short-hand for the rule above is
+
+----
+DeclAppl <+ Table>:
+    Statements<, Table>
+.
+----
+
+This also works for affix variables with an index:
+
+----
+DeclAppl <+ Table1>:
+    Statements<, Table1>
+.
+----
+
+
+== Left side affix in rule alternatives
+
+In the link:https://github.com/kuniss/gamma/blob/tutorial-examples/example/decl-appl-bnf.eag[DECL/APPL language] the _Statements_ rules were originated from the following BNF grammar rules.
+
+----
+Statements:
+  "DECL" ident Statements.
+Statements:
+  "APPL" ident Statements.
+Statements: .
+----
+
+Making it a hyper grammar rule by adding affix parameters, it became
+
+----
+Statements<- Table, + Table1>: 
+    "DECL" ident<id> Statements<id ";" Table, Table1>.
+Statements<- Table, + Table1>:
+    "APPL" ident<id> Find<id, Table> Statements<Table, Table1>.
+Statements <- Table, + Table>: .
+----
+
+as seen in the link:https://github.com/kuniss/gamma/blob/tutorial-examples/example/decl-appl-bnf.eag[example/decl-appl-bnf.eag] grammar file.
+
+The original BNF rules can also be noted in BNF as alternatives in one rule, what is more concise:
+
+----
+Statements:
+    "DECL" ident Statements.
+  | "APPL" ident Statements.
+  |
+  .
+----
+
+For a corresponding hyper grammar rule with alternatives the left hand side affix parameters before the colon needs to be added to the alternative specifications. The EAG language syntax at Gamma defines, they must be at the first position of each alternative. So, the 3 _Statements_ hyper rules from above are equivalent to
+
+----
+Statements:
+    | <- Table, + Table1>
+        "DECL" ident<id> Statements<id ";" Table, Table1>.
+    | <- Table, + Table1>
+        "APPL" ident<id> Statements<Table, Table1>.
+    | <- Table, + Table> 
+    .
+----
+
+== EBNF operators
+
+But there is an even more concise grammar specification possible when grammars are specified in the link:https://en.wikipedia.org/wiki/Extended_Backus%E2%80%93Naur_form[Extended Backus Naur Form (EBNF)].
+
+NOTE: EBNF operator are only available for hyper grammar rules, not for meta grammar rules!
+
+=== Repetitions
+
+The BNF rules for the DECL/APPL language are as follows, including the _Statements_ rules from above.
+
+----
+DeclAppl:
+  Statements.
+    
+Statements:
+  "DECL" ident Statements.
+Statements:
+  "APPL" ident Statements.
+Statements: .
+----
+
+In EBNF The _Statements_ rules can be written down in a more concise way as one rule:
+
+----
+Statements:
+        { "DECL" ident
+        | "APPL" ident
+        } 
+        .
+----
+
+When looking into the BNF-like hyper rule, there are a lot of affix parameters to be distributed if we want to annotate that EBNF rule with affix parameters. Here are the original BNF-like rules, including the start non-terminal _DeclAppl_ and including the _Find_ predicate:
+
+----
+DeclAppl <+ Table>:
+     Statements<, Table>
+.
+    
+Statements<- Table, + Table1>:
+   "DECL" ident<id> Statements<id ";" Table, Table1>.
+Statements<- Table, + Table1>:
+   "APPL" ident<id> Statements<Table, Table1>.
+Statements <- Table, + Table>: .    
+----
+
+First, every affix parameter list will occur somewhere in the EBNF-like rule. The affix parameters of the rule's left hand sides get moved in front of every alternative, means, behind the leading `{` and behind each `|`.
+The affix parameters after the recursive _Statements_ application gets moved to the end of each EBNF alternative before the subsequent `|` and the trailing `}`. 
+The single affix parameter at the final, empty word deriving _Statement_ rule which finalizes the recursion gets moved behind the final trailing `}`. Here is the resulting EBNF hyper rule: 
+
+----
+Statements<- Table, + Table1>:
+    <Table, Table1>
+        { <- Table, + Table1>
+            'DECL' ident<id>
+            <id ';' Table, Table1>
+        | <- Table, + Table1>
+            'APPL' ident<id>
+            <Table, Table1>
+        } <- Table, + Table>.
+----
+
+Try to think of the affix parameters in the sense of affix data flows as we know it from method parameters: The first _Table_ affix parameter at _Statements_ non-terminal at left hand side of the rule is flowing to the first _Table_  parameter at affix parameter list before the `{` as both are defined as input affix (`-`). The value of _Table1_ affix variable is flowing from the second affix parameter in front of `{` to the output (`+`) affix parameter _Table1_ at the _Statements_ affix parameter list.
+
+The curly braces `{}` however open a new name space for affix variables, one per alternative. This mean, first name space starts from the opening curly brace `{` and ends at the subsequent pipe alternative operator `|`. The second name space starts at this pipe alternative operator and goes until the final closing brace `}`. The last name space covers the affix parameter list behind the closing brace.
+
+E.g. the `DECL` alternative: Here, the _Table_'s affix value flows into the affix form of the first affix parameter `id ';' Table` just before the pipe operator synthesizing a new affix value. Secondly, the value of the `id` affix variable is flowing from _ident_ hyper non-terminal to the same affix form _Table_ is flowing in. Finally, the value of the _Table1_ affix variable coming out from recursion affix parameter before the pipe alternative operator is flowing upwards into the output affix parameter _Table1_ at the _Statements_ non-terminal on the left hand side of the rule. 
+
+The affix value flow for the `APPL` alternative is very similar. While at the final recursion closure affix parameters `< - Table, + Table>` behind the closing brace is just passing the incoming _Table_ affix value into the outgoing _Table_ affix variable.
+
+Of course, the rule's left hand side affix parameter and the first affix parameter before the `{` look redundant. And in fact, they are. This construct is called a _named EBNF operator_. Sometimes it make sense have it explicitly specified, e.g in case of naming a concept explicitly or, if it is reused at several rules. But if not, like here, it can be written even more concise by eliminating the _Statements_ non-terminal completely and make it an anonymous non-terminal at the referencing rule, here at the _DeclAppl_ rule:
+
+----
+DeclAppl <+ Table>:
+    <, Table>
+        { <- Table, + Table1>
+            'DECL' ident<id>
+            <id ';' Table, Table1>
+        | <- Table, + Table1>
+            'APPL' ident<id>
+            <Table, Table1>
+        } <- Table, + Table>.
+----
+
+Here, the initial value originally passed as affix to the _Statements_ non-terminal at the _DeclAppl_ rule becomes the input affix to the anonymous non-terminal representing the EBNF operation.
+
+An example of the DECL/APPL language can be examined at the following Gitpod workspace: https://gitpod.io/#https://github.com/kuniss/gamma/blob/tutorial-examples/example/decl-appl.eag[]. Please not, that contains additional predicates _Declared_, NotAlreadyDeclared_, and _Find_ for semantic checks which have been let out here for tutorial reasons. 
+
+=== Options
+
+There are similar concise notations for options. As option is a special case of repetition with one or zero repetitions, the affix positions are used similar. Just the recursion closure affix before each `|` and the trailing `}` is omitted.
+
+Here is an example for an optional sign, intended to be used in front of a number:
+
+----
+Number<+ sign digits: number>: 
+    <sign> [ <+ 'PLUS': sign> '+' | <+ 'MINUS': sign> '-' ] <+ 'PLUS': sign> Digits<digits>.
+  
+sign = 'PLUS' | 'MINUS'.
+number = sign digits .
+
+digits = ... 
+Digits: ...
+----
+
+The language given here reads an optional plus or minus sign followed by digits. The read in digits are returned as result prepended by `PLUS` or `MINUS` tag. If no sign is given, the value is number is treated like a A number with missing sign in the input is treated as a `PLUS` annotated number. This is specified in the empty optional alternative behind the closing `]` operator. 
+
+For a working example try it out at the following Gitpod workspace: https://gitpod.io/#https://github.com/kuniss/gamma/blob/tutorial-examples/example/number.eag[]
+
+Here is an example output from that workspace:
+
+[console]
+====
+  gitpod /workspace/gamma/build (tutorial-examples) $ echo -123456 | ./Number 
+  info: Number compiler (generated with epsilon)
+  MINUS 123456 
+  gitpod /workspace/gamma/build (tutorial-examples) $ echo +123456 | ./Number 
+  info: Number compiler (generated with epsilon)
+  PLUS 123456 
+  gitpod /workspace/gamma/build (tutorial-examples) $ echo 123456 | ./Number 
+  info: Number compiler (generated with epsilon)
+  PLUS 123456 
+====
+
+=== Grouping
+
+Grouping is especially intended to group alternatives in more complex rules, where on of them is mandatory to be chosen. As an example, let's in our previous _Number_ example being the leading sign not optional but mandatory, either a minus or a plus must be given.
+
+----
+SignedNumber<+ sign digits: number>: 
+    <sign> ( <+ 'PLUS': sign> '+' | <+ 'MINUS': sign> '-' ) Digits<digits>.
+  
+sign = 'PLUS' | 'MINUS'.
+number = sign digits .
+
+digits = ... 
+Digits: ...
+----
+
+Again, you may try this out in a working Gitpod workspace: https://gitpod.io/#https://github.com/kuniss/gamma/blob/tutorial-examples/example/signed-number.eag[]
+
+The same input as before will now cause one times a syntax error because the sign is not optional anymore:
+
+[console]
+====
+  gitpod /workspace/gamma/build (tutorial-examples) $ echo -123456 | ./SignedNumber 
+  info: SignedNumber compiler (generated with epsilon)
+  MINUS 123456 
+  gitpod /workspace/gamma/build (tutorial-examples) $ echo +123456 | ./SignedNumber 
+  info: SignedNumber compiler (generated with epsilon)
+  PLUS 123456 
+  gitpod /workspace/gamma/build (tutorial-examples) $ echo 123456 | ./SignedNumber 
+  info: SignedNumber compiler (generated with epsilon)
+  error: syntax error, expected: +, -
+  stdin:1:1 123456
+            ^
+  info: errors detected: 1
+  gitpod /workspace/gamma/build (tutorial-examples) $
+====
+
