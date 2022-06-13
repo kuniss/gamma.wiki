@@ -1,12 +1,12 @@
 # Content
 
-[Introduction to Gamma](https://github.com/kuniss/gamma/wiki/Introduction-to-Gamma)
+[Introduction to Gamma](https://github.com/linkrope/gamma/wiki/Introduction-to-Gamma)
 
-[Introduction to Extended Affix Grammars](https://github.com/kuniss/gamma/wiki/Introduction-to-Extended-Affix-Grammars)
+[Introduction to Extended Affix Grammars](https://github.com/linkrope/gamma/wiki/Introduction-to-Extended-Affix-Grammars)
 
-[How to Specify Compilation Results](https://github.com/kuniss/gamma/wiki/How-to-Specify-Compilation-Results)
+[How to Specify Compilation Results](https://github.com/linkrope/gamma/wiki/How-to-Specify-Compilation-Results)
 
-[Table Lookup and Semantic Validation](https://github.com/kuniss/gamma/wiki/Table-Lookup-and-Semantic-Validation)
+[Table Lookup and Semantic Validation](https://github.com/linkrope/gamma/wiki/Table-Lookup-and-Semantic-Validation)
 
-[Writing Concise Grammar Specifications](https://github.com/kuniss/gamma/wiki/Writing-concise-grammar-specifications)
+[Writing Concise Grammar Specifications](https://github.com/linkrope/gamma/wiki/Writing-concise-grammar-specifications)
 
