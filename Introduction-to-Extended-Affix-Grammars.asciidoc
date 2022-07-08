@@ -5,7 +5,7 @@
 
 Parser generators are quite well known: They process a link:https://en.wikipedia.org/wiki/Context-free_grammar[context free grammar] specification to generate a parser.
 
-The generated parser processes an arbitrary input text deciding whether this text is a sentence of the language described by the context free grammar the parser generator has generated the parser for. And if so, it almost generate a parse tree representing the input structurally.  
+The generated parser processes an arbitrary input text deciding whether this text is a sentence of the language described by the context free grammar the parser generator has generated the parser for. And if so, it generates a parse tree that represents the input structurally.  
 
 ifndef::env-github[]
 [ditaa]
@@ -67,9 +67,9 @@ ifdef::env-github[image::https://kroki.io/ditaa/svg/eNqtksEKwjAMhu99ityL7A30ICKC
 
 However, what is the input to a compiler generator? 
 
-It must be partly a context free grammar specification. But this is not sufficient! Almost all real compilers are written for languages (like all general purpose programming languages) which are not context free, they are context-sensitive. 
+It must be partly a context free grammar specification. But this is not sufficient! All real compilers are written for languages (like all general purpose programming languages) which are not context free, they are context-sensitive. 
 
-The specification for an compiler generator must belong to the class of link:https://en.wikipedia.org/wiki/Context-sensitive_grammar[context-sensitive grammars] to be powerfull enough to define a link:https://en.wikipedia.org/wiki/Context-sensitive_language[context-sensitive language].
+The specification for an compiler generator must belong to the class of link:https://en.wikipedia.org/wiki/Context-sensitive_grammar[context-sensitive grammars] to be powerful enough to define a link:https://en.wikipedia.org/wiki/Context-sensitive_language[context-sensitive language].
 
 == A context-sensitive language example
 
@@ -94,7 +94,7 @@ C: "c" C | .
 ```
 ____
 
-Possible word derivation using that grammar are 
+Two possible word derivations using that grammar are 
 ____
 S →* aaabbbccc +
 S →* aaabbc
@@ -169,16 +169,16 @@ Aiii → "a" Aii .
 ```
 ____
 
-Informally, here the number of "i" on the left side of the grammar rule corresponds to the number of recognized "a" characters when all non-terminal gets resolved. This has been done similar for rules _B_ and _C_.
+Informally, here the number of "i"s on the left side of the grammar rule corresponds to the number of recognized "a" characters when all non-terminal gets resolved. This has been done similar for rules _B_ and _C_.
 
-Yes, this leads to an infinite number of rules. So it cannot be written down! But this infinite grammar exactly defines our language in questions.
+Admitted: this leads to an infinite number of rules. So it cannot be written down! But this infinite grammar exactly defines our language in questions.
 
-Nevertheless, let's verify this on a example by writing down the grammar derivation steps for a particular sentence of our language. The example sentence is
+Nevertheless, let's verify this on an example by writing down the grammar derivation steps for a particular sentence of our language. The example sentence is
 ____
 aabbcc
 ____
 
-We start at the grammars start symbol trying to derive the example sentence. The grammar rules applied for the current derivation step is given in parenthesis behind:
+We start at the grammars start symbol trying to derive the example sentence. The grammar rules applied for the current derivation step is given in parentheses behind:
 
 ____
 ```
@@ -202,7 +202,7 @@ This shows that the sentence _aa bb cc_ can be derived from the start symbol _S_
 Still, the grammar is infinite. It cannot be written down. How to overcome this? +
 To get rid of it we will apply two 2 tricks.
 
-First, lets add <> parenthesis to the rule names to separate the original non-terminals from the context free grammar from the "i" counting name parts:
+First, lets add <> parentheses to the rule names to separate the context-free grammar's original non-terminals from the "i" counting name parts:
 
 ____
 ```
@@ -213,7 +213,7 @@ S → A<iii> B<iii> C<iii> .
 ```
 ____
 
-The added <> parenthesis can just be taken as part of the rule names and nothing will change from grammar and sentence derivation point of view. The non-terminal names just got longer. The grammar is still infinite.
+The added <> parentheses can just be taken as part of the rule names and nothing will change from grammar and sentence derivation point of view. The non-terminal names just got longer. The grammar is still infinite.
 
 The second trick is to introduce a second grammar, called the *_Meta Grammar_*, and embed it into the first one. ... That's where the term "two level grammar" is coming from.
 
@@ -226,7 +226,7 @@ N → .
 ```
 ____
 
-Anyone of the sequences of "i" in the grammar with <> parenthesis is a sentence of the language build by the Unary Numeral System grammar.
+Anyone of the sequences of "i"s in the grammar in <> parentheses is a sentence of the language build by the Unary Numeral System grammar.
 
 ____
 ```
@@ -238,11 +238,11 @@ N →* iiii
 ```
 ____
 
-So each occurrence of "i" in the grammar with <> parenthesis could be replaced by the non-terminal _N_ if _N_ is treated as the start symbol for a sentence of the second grammar, the meta grammar. While the <> parenthesis are treated as real parenthesis separating the first grammar from the second grammar parts.
+So each sequence of "i"s in the grammar in <> parentheses could be replaced by the non-terminal _N_ if _N_ is treated as the start symbol for a sentence of the second grammar, the meta grammar, while the <> parenthesis are treated as real parentheses separating the first grammar from the second grammar parts.
 
-If we do this for all the infinite number of grammar rules they become a finite number. 
+If we do this for all the (infinitely many) of grammar rules they become a finite number. 
 
-The start symbol rules of _S_
+The rules for start symbol _S_
 ____
 ```
 S → A<i>   B<i>   C<i> .
@@ -252,7 +252,7 @@ S → A<iii> B<iii> C<iii> .
 ```
 ____
 
-shrinks together to the one following rule if sequences of "i" are substituted by the start symbol of the Unary Numeral System grammar _N_:
+shrink together to the one following rule if sequences of "i"s are substituted by the start symbol of the Unary Numeral System grammar _N_:
 
 ____
 ```
@@ -260,11 +260,11 @@ S → A<N> B<N> C<N> .
 ```
 ____
 
-We call the grammar parts in the parenthesis an *_Affix_* and more specific, the non-terminal of the meta grammar inside an *_Affix Variable_*. It's a variable as it stands for an arbitrary sentence of the meta grammar language. In our case it can be an arbitrary number of "i".
+We call the grammar parts in the parentheses an *_Affix_* and, more specifically, the non-terminal of the meta grammar inside an *_Affix Variable_*. It's a variable as it stands for an arbitrary sentence of the meta grammar language. In our case it can be an arbitrary number of "i"s.
 
-And here a major constraint of our formalism comes into play: If an affix variable occurs several times in a rule, it must be derived to the same sentence of the meta grammar language. Here it means that all _N_ behind _A_, _B_ and _C_ must derive to the same number of "i". This constraint is later on ensure by the implementation of the compiler generator. We call it, the Principle of Consistent Substitution. 
+And here, a major constraint of our formalism comes into play: If an affix variable occurs several times in a rule, it must be derived to the _same_ sentence of the meta grammar language. Here, it means that all _N_ behind _A_, _B_ and _C_ must derive to the _same_ number of "i"s. This constraint is later on ensured by the implementation of the compiler generator. We call it, the *_Principle of Consistent Substitution_*. 
 
-We do it similar for the _A_ rule as an example. It may be done similar for _B_ and _C_. They are structurally equivalent.
+Let us do it similarly for the _A_ rule as an example. It may be done similarly for _B_ and _C_. They are structurally equivalent.
 ____
 ```
 A<>    → .
@@ -283,7 +283,7 @@ A<"i" N>   → "a" A<N> .
 ```
 ____
 
-That way, we got only 2 rules for _A_. Here the same constraint is applied. But as the number if "i" on the left and the right hand side of the rules are different, only part of the "i" can be substituted by an _N_ because _N_ must be derived to the same number of "i" inside one rule according to the Principle of Consistent Substitution. 
+That way, we got only 2 rules for _A_. Here the same constraint is applied. But as the number of "i"s on the left and the right hand side of the rules are different, only a part of the "i"s can be substituted by an _N_ because _N_ must be derived to the same number of "i" inside one rule according to the Principle of Consistent Substitution. 
 
 So one "i" on the left hand side of the rule remains. But this just represents the counting of an "a" from the right hand side of the rule.
 
@@ -318,7 +318,7 @@ ____
 So, the derivation is done the same way for a 2 level grammar as for a one level grammar, just derivation rules get applied. Some more rule steps have to be applied, however. +
 This shows that this approach is not just a trick but a formal method!
 
-The grammar with affix in parenthesis is called *_Hyper Grammar_*.
+The grammar with affixes in parentheses is called *_Hyper Grammar_*.
 
 === Running the compiler generator
 
@@ -347,7 +347,7 @@ The rules of the meta grammar are given in a simple BNF syntax with the equal si
 N = "i" N | .
 ```
 
-The syntax for the hyper-rule of the start symbol _S_ is very similar to the notation we used above. However, the left hand side of of the hyper-rule is separated from the right hand side of the rule by a colon. The rule is finished by a dot. 
+The syntax for the hyper-rule of the start symbol _S_ is very similar to the notation we used above. However, the left hand side of the hyper-rule is separated from the right hand side of the rule by a colon. The rule is finished by a dot. 
 
 ```
 S<+ N: N>: A <N> B <N> C <N>.
@@ -355,22 +355,22 @@ S<+ N: N>: A <N> B <N> C <N>.
 
 The first hyper rule non-terminal in the grammar specification is always treated as the start symbol of the grammar. It also becomes the name of the executable compiled by the D compiler.
 
-The start symbol is also requiring an output affix that gets the result of the compilation, a formal constraint of the _Gamma_ compiler generator formalism. It will be printed out on a compiler on the console. An output affix is always marked with a "+" sign. Each affix is also marked with it's affix type -- the type of the meta non-terminal it represents -- separated by a colon from the affix form. It's also called the affix signature.
+The start symbol is also requiring an output affix that becomes the result of the compilation, a formal constraint of the _Gamma_ compiler generator formalism. It will be printed out by a generated compiler on the console. An output affix is always marked with a "+" sign. Each affix is also marked by it's affix type -- the type of the meta non-terminal it represents -- separated by a colon from the affix form. It's also called the affix signature.
 
 ```
 S<+ N: N>
 ```
 
-The rules for the non-terminal _A_ is similar. It is separated in two rules for the 2 needed alternatives, the rule which "counts" the "a" characters and the rule which drives to the empty word.
+The rules for the non-terminal _A_ is similar. It is separated into two rules for the two needed alternatives: the rule which "counts" the "a" characters, and the rule which derives to the empty word.
 
 ```
 A<+ "i" N: N>: "a" A <N>.
 A<+ : N> : .
 ```
 
-The string `"i" N` is a non-empty affix of the affix type _N_ representing the first rule alternative of the _N_ rule (see above). While the second rule of _A_ specifies an empty affix form, the second rule alternative of the _N_ rule. Both have the plus sign in front of, means, they represent an output affix.
+The string `"i" N` is a non-empty affix of the affix type _N_ representing the first rule alternative of the _N_ rule (see above). In contrast, the second rule of _A_ specifies an empty affix form, the second rule alternative of the _N_ rule. Both have the plus sign in front, which means that they represent an output affix.
 
-Hyper rule alternatives can also be specified more concise using the pipe operator as for the meta rule and by using an EBNF formalism. But about that later, in another article.
+Hyper rule alternatives can also be specified more concisely using the pipe operator as for the meta rule and by using an EBNF formalism. But more about that later, in another article.
 
 In the following we have prepared an online development environment based on link:https://www.gitpod.io[Gitpod]. 
 
@@ -403,10 +403,10 @@ Executing the following command will generate and compile a compiler for our lan
     gitpod /workspace/gamma (strumenta-talk-2021-10) $ 
 ====
 
-The compiler code will be generated in the _build/_ directory with some D source code files and associated tables. It will also compile an executable _S_ what we will go to invoke on an example to get our compiler run.
+The compiler code will be generated in the _build/_ directory with some D source code files and associated tables. It will also compile an executable _S_ what we will invoke on an example to get our compiler run.
 
 :note-caption: NOTE
-NOTE: _Epsilon_ is the predecessor of _Gamma_ which originally was implemented in Module-2. It'S name is still in code... 
+NOTE: _Epsilon_ is the predecessor of _Gamma_ which originally was implemented in Modula-2. It's name is still in the code... 
 
 Let's start with a good case. The compiler executable is a real Unix tool, it accepts piped input. So we can redirect input on the command line directly into the compiler executable invocation:
 
@@ -419,7 +419,7 @@ Let's start with a good case. The compiler executable is a real Unix tool, it ac
 
 The invocation does not fail with an error. The input "aaabbbccc" is part of our language. As result the compiler issues the compilation result, the number of counted "a", "b" and "c" characters expressed as an equally numbered sequence of "i".
 
-Another example, for a sentence not part of the language, we just remove one "c" at the end.
+As an example of a sentence not part of the language, we just remove one "c" at the end.
 
 ====
     gitpod /workspace/gamma (strumenta-talk-2021-10) $ echo aaabbbcc | ./S
@@ -431,9 +431,9 @@ Another example, for a sentence not part of the language, we just remove one "c"
     gitpod /workspace/gamma (strumenta-talk-2021-10) $ 
 ====
 
-The compiler run fails as expected with an error complaining that the (semantic) analysis fails for non-terminal C. Which is right as the number of "c" characters in the input sequence is not equal to the number "a" and "b" characters.
+The compiler run fails as expected with an error complaining that the (semantic) analysis fails for non-terminal C. Which is correct as the number of "c" characters in the input sequence is not equal to the number "a" and "b" characters.
 
-NOTE: The "^" character is intended to mark the error position. This works better on real files but not quite well on piped input. Ignore it for now, please.
+NOTE: The "^" character is intended to mark the error position. This works better on real files but not very well on piped input. Ignore it for now, please.
 
 If we remove another "b" character, we will get 2 errors: 
 
@@ -460,7 +460,7 @@ B<- "i" N: N>: "b" B <N>.
 B<- : N>:.
 ----
 
-When we look closer the only difference to the _A_ hyper-rule, beside all the _b_ characters in upper and lower case, is the minus character in front of the affix form. Here is the _A_ hyper rule again for comparison: 
+When we look closer, the only difference to the _A_ hyper-rule, besides all the _b_ characters in upper and lower case, is the minus character in front of the affix form. Here is the _A_ hyper rule again for comparison: 
 
 [source]
 ----
@@ -468,11 +468,11 @@ A<+ "i" N: N>: "a" A <N>.
 A<+ : N> : .
 ----
 
-The minus character defines an affix as to be an input affix. The direction of affix, input and output, specifies the data flow of the affix values inside the compiler and implicitly define where the comparisons take place to ensure the Principle of Consistent Substitution holds true.
+The minus character defines an affix as being an _input_ affix. The direction of affix, input and output, specifies the data flow of the affix values inside the compiler and implicitly define where the comparisons take place to ensure the Principle of Consistent Substitution holds true.
 
 When specifying a compiler with _Gamma_, we mainly think in terms of affix value flows which are attached to the hyper non-terminals of our grammar.
 
-Sometimes and in a first approach, it is easier to think of the alternatives of a hyper non-terminal as one method declaration: The left hand side of a rule is a method signature, output affix are output parameters. The right hand side of the rule is a method body, terminals are used to decide which alternative to choose. 
+Sometimes and in a first approach, it is easier to think of the alternatives of a hyper non-terminal as one method declaration: The left hand side of a rule is a method signature, output affixes are output parameters. The right hand side of the rule is a method body, terminals are used to decide which alternative to choose. 
 
 Let's examine this at the _A_ rules, first. Here, we could imagine it as the following method declaration: 
 
@@ -505,10 +505,10 @@ void B(in N affix) {
 }
 ----
 
-At the recursion case, the incoming affix gets checked to be structurally equal to sentence form corresponding to the first grammar rule alternative of the meta non-terminal _N_. And, it gets implicitly deconstructed into a leading "i" and representation of an _N_ value which gets passed down into the recursion call.
+At the recursion case, the incoming affix gets checked to be structurally equal to sentence form corresponding to the first grammar rule alternative of the meta non-terminal _N_. And it gets implicitly deconstructed into a leading "i" and representation of an _N_ value which gets passed down into the recursion call.
 
-At the recursion termination case it is checked whether the empty word has been passed in. 
+At the recursion termination case, it is checked whether the empty word has been passed in. 
 
-That way, the whole sentence of passed in "i" gets deconstructed and checked whether for each a "b" can be counted.
+That way, the whole sentence of passed-in "i"s gets deconstructed and checked whether for each a corresponding "b" can be counted.
 
-NOTE: This representation of the affix flow semantic and of the hyper rules as methods is a meaningful approach to reason about the grammar specification. However, not all affix dependency graphs created by affix flows can be represented that way and result in a method-like implementation. If possible, the _Gamma_ compiler generator will generate methods in that way. However, for more sophisticated affix dependency graphs it is able to generate more elaborated affix evaluation mechanisms.
+NOTE: This representation of the affix flow semantic and of the hyper rules as methods is a meaningful approach to reason about the grammar specification. However, not all affix dependency graphs created by affix flows can be represented that way and result in a method-like implementation. If possible, the _Gamma_ compiler generator will generate methods in that way. For more sophisticated affix dependency graphs, however, it is able to generate more elaborated affix evaluation mechanisms.
