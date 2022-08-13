@@ -14,10 +14,10 @@ Also, [compile-time function evaluation] is quite difficult with gamma.
 
 ## Why "Gamma"?
 
-The Greek letter gamma (γ) stands for both "c" (as in compiler) and "g" (as in generator).
-It all started with the compiler generator eta (η) of the TU Berlin in the 1980s.
-In the late 1990s, epsilon (ε) was implemented as a redesign of a reduced system.
-And gamma (γ) is now a revival of epsilon.
+The Greek letter _gamma_ (γ) stands for both "c" (as in compiler) and "g" (as in generator).
+It all started with the compiler generator _eta_ of the TU Berlin in the 1980s.
+In the late 1990s, _epsilon_ was implemented as a redesign of a reduced system.
+And _gamma_ is now a revival of _epsilon_.
 So we stay true to the tradition of the Greek letters, if only because they look so scientific.
 
 [compile-time function evaluation]: https://en.wikipedia.org/wiki/Compile-time_function_execution
