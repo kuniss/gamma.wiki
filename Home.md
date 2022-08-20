@@ -12,6 +12,14 @@ So gamma can be a good choice for a [transpiler].
 While gamma can also be used to generate compilers with machine (assembly) language as target language, [compiler optimization] is not really supported.
 Also, [compile-time function evaluation] is quite difficult with gamma.
 
+## What are Extended Affix Grammars?
+
+The extended affix grammars are tamed two-level grammars.
+So the same implementation techniques can be used as for an [attribute grammar].
+However, no separate programming language must be used for the calculation of the attributes.
+The calculus remains closed:
+syntax, validation, type checking, and semantics are all expressed in a grammar-oriented way.
+
 ## Why "Gamma"?
 
 The Greek letter _gamma_ (γ) stands for both "c" (as in compiler) and "g" (as in generator).
@@ -20,6 +28,7 @@ In the late 1990s, _epsilon_ was implemented as a redesign of a reduced system.
 And _gamma_ is now a revival of _epsilon_.
 So we stay true to the tradition of the Greek letters, if only because they look so scientific.
 
+[attribute grammar]: https://en.wikipedia.org/wiki/Attribute_grammar
 [compile-time function evaluation]: https://en.wikipedia.org/wiki/Compile-time_function_execution
 [compiler-compiler]: https://en.wikipedia.org/wiki/Compiler-compiler
 [compiler optimization]: https://en.wikipedia.org/wiki/Optimizing_compiler
