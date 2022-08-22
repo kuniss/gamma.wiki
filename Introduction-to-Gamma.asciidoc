@@ -42,5 +42,5 @@ Acta Informatica, 13(3): 229-256, 1980
 [[Schröer]] F.W. Schröer: Eta: Ein Compiler-Generator auf Basis zweistufiger Grammatiken,
 Bericht 84/2, TU Berlin, Fachbereich Informatik, März 1984, 104
 
-[[DeWeKaKr]] J. Demuth, S. Weber, S. Kannapinn, M. Kröplin: link:../../blob/assets/doc/epsilon-red-series.german.pdf[Echte Compilergenerierung - Effiziente Implementierung einer abgeschlossenen Theorie] link:../../blob/assets/doc/epsilon-red-series.adoc[[True Compiler Generation]]
+[[DeWeKaKr]] J. Demuth, S. Weber, S. Kannapinn, M. Kröplin: link:../blob/assets/doc/epsilon-red-series.german.pdf[Echte Compilergenerierung - Effiziente Implementierung einer abgeschlossenen Theorie] link:../blob/assets/doc/epsilon-red-series.adoc[[True Compiler Generation]]
 aus der Reihe Forschungsberichte des FB Informatik, Bericht 1997/6
