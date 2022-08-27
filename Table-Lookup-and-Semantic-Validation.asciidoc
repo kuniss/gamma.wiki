@@ -93,39 +93,39 @@ DeclAppl:
 	Statements.
 
 Statements:
-  "DECL" ident Statements.
+  "DECL" id Statements.
 Statements:
-  "APPL" ident Statements.
+  "APPL" id Statements.
 Statements: .
 ----
 
-The non-terminal `DeclAppl` is the start symbol of the grammar. It derives to `Statements`. Statements start either with a declaration statement or an application statement followed recursively again by a statement list. Or, it is an empty statement.
+The non-terminal `DeclAppl` is the start symbol of the grammar. It derives to `Statements` which represents a statement list. A statements list start either with a declaration statement or an application statement followed recursively again by a statement list. Or, it is an empty statement list.
 
 First, we want to extend the declaration statement rule to a hyper rule by adding affix parameter specifications which constructs a table by adding the recognized identifier to a given table:
 
 ----
 Statements<- Table, + Table1>:
-        "DECL" ident<id> Statements<id ";" Table, Table1>.
+        "DECL" id<id> Statements<id ";" Table, Table1>.
 ----
 
-The table is given from the context of the non-terminal application as `Table` affix variable at the left hand rule side. It is an input affix as it has a minus in front of. At the first affix parameter of the `Statement` non-terminal on the right hand side of the rule the `Table` affix variable is extended by pre-pending the `id` affix variable: `id ";" Table`. The `id` affix variable is constructed at the recognition of the `ident` non-terminal.
+The table is given from the context of the `Statements` hyper non-terminal application as `-Table` affix variable at the left hand rule side, first affix parameter. It is an input affix as it has a minus in front of. At the first affix parameter of the `Statement` hyper non-terminal reference on the right hand side of the rule this `Table` affix variable is extended by pre-pending the `id` affix variable: `id ";" Table`. The `id` affix variable is constructed at the recognition of the `id` hyper non-terminal at `id<id>`.
 
-This is called a synthesized affix value. It is passed into the recursive application of the `Statements` non-terminal to recognize further statements. That way, the extended table becomes the input affix to the `Statements` non-terminal application which recognized further statements. That way, each declarations statement will add its recognized identifier to the table. 
+`id ";" Table` is called a synthesized affix value. It is passed into the recursive application of the `Statements` hyper non-terminal to recognize further statements. That way, the extended table becomes the input affix to the `Statements` hyper non-terminal application which recognizes further statements. So, each declarations statement will add its recognized identifier to the table. 
 
-After all statements have been recognized the final empty statement rule will just give the constructed table back to its application context. Therefore the second affix at the `Statements` non-terminal is an output affix with an + in front of:
+After all statements have been recognized the final empty statement rule will just give the constructed table back to its application context. Therefore the second affix parameter at the `Statements` hyper non-terminal is an output affix with a + in front of:
 
 ----
 Statements <- Table, + Table>: .
 ----
 
-E.g., one application context of the `Statements` non-terminal is the declaration statements rule. It appears here as reference on the right hand side of the rule. So, it gets available here as `Table1` affix variable:
+E.g., one application context of the `Statements` hyper non-terminal is the declaration statements rule itself. So, it provides here the `Table1` affix variable to its context:
 
 ----
 Statements<- Table, + Table1>:
-        "DECL" ident<id> Statements<id ";" Table, Table1>.
+        "DECL" id<id> Statements<id ";" Table, Table1>.
 ----
 
-Which itself is passed to the context of the declaration statement rule output affix on the left hand side of the rule.
+Which itself is passed to the context of the declaration statement rule output affix on the left hand side of the rule, where `Table1` is referenced.
 
 The affix data flow can bee seen as follows:
 
@@ -141,16 +141,16 @@ Statements ‹−Table, + Table1›꞉
                                     |    |
                                     V    |
 
-    "DECL" ident‹id› Statements‹id ";" Table, Table1›.
+    "DECL" id‹id› Statements‹id ";" Table, Table1›.
 
-                    |          ^
-                    |          |
-                    \----------/
+                   |           ^
+                   |           |
+                   \-----------/
 ....
 endif::[]
 // NOTE: if the diagram has been changed, go to kroki.io paste the new diagram description in and copy generated URL into the following image reference. The pointer may need to be adjusted a little bit at kroki...
 
-ifdef::env-github[image::https://kroki.io/ditaa/svg/eNoLLkksSc1NzSspVnjUsPNRx6SQxKScVB0FbQUww_BRw65X8zq5uBTQQA2EisMlUYNLIkYXG4jBUI5DHS7TsYMa0pSHwZSD1Su5uDr7KClkpgBDBxg2mSnAsFAIhocXWEhByVpJARpk8ADT4-LC5xpcIYepBoe7UYJGHwDN51wA[`DECL` _Statements_ rule affix data flow]]
+ifdef::env-github[image::https://kroki.io/ditaa/svg/eNoLLkksSc1NzSspVnjUsPNRx6SQxKScVB0FbQUww_BRw65X8zq5uBTQQA2EisMlUYNLIkYXHcRgKMVUA1SF3VRsoIZ4pWEQpWC1Si6uzj5KCpkpwIAAEbsUguGBAxZSULJWUoCGDzx09Li4cDlBAVcYoSnA6lTkMNAHAIIoVz4=[`DECL` _Statements_ rule affix data flow]]
 
 
 == Applying predicates for specifying semantic validation
@@ -159,16 +159,16 @@ The application statement hyper rule is very similar. But it does not add the re
 
 ----
 Statements<- Table, + Table1>:
-	    "APPL" ident<id> Statements<Table, Table1>.
+	    "APPL" id<id> Statements<Table, Table1>.
 ----
 
 But the rule is not complete! Here the language constraint must be checked that the applied identifier has been defined before. Now our `Find` predicate comes into play.
 
-As the `Table` affix variable from the rule application context, on left hand rule side, must contain all identfier declared before, we need to find the referenced identifiers in that table to satisfy the language constraint. So we are going to apply the `Find` predicate just after the `ident` non-terminal reference:
+As the `Table` affix variable from the rule application context, on left hand rule side, must contain all identfier declared before, we need to find the referenced identifiers in that table to satisfy the language constraint. So we are going to apply the `Find` predicate just after the `id<id>` hyper non-terminal reference:
 
 ----
 Statements<- Table, + Table1>:
-	    "APPL" ident<id> Find<id, Table> Statements<Table, Table1>.
+	    "APPL" id<id> Find<id, Table> Statements<Table, Table1>.
 ----
 
 If the identifier represented by the `id` affix value is not in the table, the predicate will fail and issue an according message.
@@ -182,7 +182,7 @@ DeclAppl <+ Table>:
 	Statements<, Table>
 ----
 
-The start symbol has an output affix as all Gamma start symbol non-terminals. It takes the constructed table from the output affix of the `Statements` non-terminal. The first affix of the `Statements` non-terminal gets "initialized" with an empty table, therefore the comma comes immediatly after the open paranethesis.
+The start symbol has an output affix as all _Gamma_ start symbol non-terminals. It takes the constructed table from the output affix of the `Statements` hyper non-terminal. The first affix parameter of the `Statements` hyper non-terminal gets "initialized" with an empty table, therefore the comma comes immediatly after the open paranethesis (`<`).
 
 But now, time for a Gitpod session!
 
@@ -190,7 +190,7 @@ But now, time for a Gitpod session!
 
 Just click the following link. It will open a full blown VS code editor in your browser with the compiler generator precompiled.
 
-link:https://gitpod.io/#https://gitpod.io/#https://github.com/kuniss/gamma/blob/tutorial-examples/example/decl-appl-bnf.eag[]
+link:https://gitpod.io/#https://gitpod.io/#https://github.com/kuniss/gamma/blob/tutorial-examples/example/bnf/decl-appl.eag[]
 
 :note-caption: DISCLAIMER
 NOTE: A free registration at link:https://www.gitpod.io[gitpod.io] is required when following the link!
@@ -199,7 +199,7 @@ Executing the following command will generate and compile a compiler for our lan
 
 [console]
 ====
-  gitpod /workspace/gamma (tutorial-examples) $ ./gamma -s example/decl-appl-bnf.eag 
+  gitpod /workspace/gamma (tutorial-examples) $ ./gamma -s example/bnf/decl-appl.eag 
   info: Epsilon 1.02   JoDe/SteWe  22.11.96
   info: SOAG-Evaluatorgenerator 1.06 dk 14.03.98
   info: Analysing DeclAppl
@@ -223,47 +223,45 @@ Now, let the generated compiler run on the example _test/decl-appl/test1_. It sh
 ====
   gitpod /workspace/gamma (tutorial-examples) $ ./DeclAppl test/decl-appl/test1 
   info: DeclAppl compiler (generated with epsilon)
-  aba ; ab ; 
+  ba ; ab ; 
   gitpod /workspace/gamma (tutorial-examples) $
 ====
 
-Open the file _test/decl-appl/test1_. It just defines the 2 identifier `aba` and `ab` using `DECL` statements.
+Open the file _test/decl-appl/test1_. It just defines the 2 identifiers `ab` and `ba` using `DECL` statements and afterwards applies both using `APPL` statements.
 
 ----
 DECL ab
-DECL aba
+DECL ba
 
-APPL aba
+APPL ba
 APPL ab
 ----
 
-Open a second file with the name _test/decl-appl/test3_. It contains the same declarations, but in a different order. First the identifiers get applied, afterwards they get declared.
+Open a second file with the name _test/decl-appl/test2_. It contains the same declarations and applications, but the declaration of `ba` has been moved to the bottom of the file, such that the application of that identifier happens befor its declaration.
 
 ----
-APPL aba
-APPL ab
-
 DECL ab
-DECL aba
+
+APPL ab
+APPL ba
+
+DECL ba
 ----
 
 Now the compilation fails with semantic errors as visible in the following console screen shot:
 
 [console]
 ====
-  gitpod /workspace/gamma (tutorial-examples) $ ./DeclAppl test/decl-appl/test3
+  gitpod /workspace/gamma (tutorial-examples) $ ./DeclAppl test/decl-appl/test2
   info: DeclAppl compiler (generated with epsilon)
   error: predicate 'Find' failed
-  test/decl-appl/test3:2:1 APPL ab
-                          ^
-  error: predicate 'Find' failed
-  test/decl-appl/test3:4:1 DECL ab
-                          ^
-  info: errors detected: 2
+  ../test/decl-appl/test2:6:1 DECL ba
+                              ^
+  info: errors detected: 1
   gitpod /workspace/gamma (tutorial-examples) $
 ====
 
-The `Find` predicate fails as it cannot find the declared identifiers because they are added to the symbol table by later `DECL` statements.
+The `Find` predicate fails as it cannot find the declared identifier `ba` because it is added to the symbol table by a later `DECL` statements.
 
 :note-caption: DISCLAIMER
 NOTE: Currently, there is an issue with error positions. They are not correct and are pointing to the next symbol after the error which may be several lines below. See according link:https://github.com/linkrope/gamma/issues/6[issue #6] at GitHub.
@@ -272,7 +270,7 @@ When we look at the `APPL` _Statement_ rule we see why it behaves that way.
 
 ----
 Statements<- Table, + Table1>:
-	    "APPL" ident<id> Find<id, Table> Statements<Table, Table1>.
+	    "APPL" id<id> Find<id, Table> Statements<Table, Table1>.
 ----
 
 The `APPL` _Statement_ rule applies the `Find` predicate by passing the `Table` affix from the rule application context. The table content from that context contains only the declaration statements which has been recognized before this `APPL` statement.
@@ -291,16 +289,18 @@ Statements ‹−Table, + Table1›꞉
                               |             |    |
                               V             V    |
 
-    "APPL" ident‹id› Find‹id, Table› Statements‹Table, Table1›.
+    "APPL" id‹id› Find‹id, Table› Statements‹Table, Table1›.
 
-                     |     ^
-                     |     |
-                     \-----/
+                   |      ^
+                   |      |
+                   \------/
 ....
 endif::[]
 // NOTE: if the diagram has been changed, go to kroki.io paste the new diagram description in and copy generated URL into the following image reference. The pointer may need to be adjusted a little bit at kroki...
 
-ifdef::env-github[image::https://kroki.io/ditaa/svg/eNoLLkksSc1NzSspVnjUsPNRx6SQxKScVB0FbQUww_BRw65X8zq5uBTQQA2EisMlUYNLIkYXD4jB0IWuXBtNA3a7cNiNwiWsKwwLtwYSFEqOAQE-SgqZKcCQA4ZbZgownBTcMvNSwBwdSOCBxILh4QuUgYYtPGT1uLjwujcOvzQuH0DDTB8AG4JmFA==[APPL Statements rule affix flow]]
+ifdef::env-github[image::https://kroki.io/ditaa/svg/eNoLLkksSc1NzSspVnjUsPNRx6SQxKScVB0FbQUww_BRw65X8zq5uBTQQA2EisMlUYNLIkYXF4jB0IKqVhtVNXZbsNqJzCOkJQyTVwPxvpJjQICPkkJmCjCgQMQuBbfMPAhHBxJaILFgeIACZaCBCQ9KPS4u3K6MwyOH1dXQ4NHnAgCs7WHp[APPL Statements rule affix flow]]
+
+It behaves as specified! The semantic specified in the EAG grammar `example/bnf/decl-appl.eag` requires that all identifiers must be declared before they get applied.
 
 == Changing the validation semantic of the example language
 
@@ -310,10 +310,10 @@ For that we just need to change the affix variable which gets passed in into the
 
 ----
 Statements<- Table, + Table1>:
-	    "APPL" ident<id> Find<id, Table1> Statements<Table, Table1>.
+	    "APPL" id<id> Find<id, Table1> Statements<Table, Table1>.
 ----
 
-What's different now? We now use the affix variable `Table1` constructed through the trailing `Statement` hyper non-terminal which has recognized all statement until the end and therefore this affix contains all declared identifiers until the end of the text.
+What's different now? We use the affix variable `Table1` constructed through the trailing `Statement` hyper non-terminal which has recognized all statement until the end and therefore this affix contains all declared identifiers until the end of the text.
 
 Here is how the affix flow looks like now:
 
@@ -324,21 +324,21 @@ Statements ‹−Table, + Table1›꞉
 
                 |      ^
                 |      |
-                |      \-------------------------\
-                \-------------+-------------\    |
-                                            |    |
-                                            V    |
+                |      \-----------------------------\
+                \-------------------------------\    |
+                                                |    |
+                                                V    |
 
     "APPL" ident‹id› Find‹id, Table1› Statements‹Table, Table1›.
 
-                     |     ^    ^                 |
-                     |     |    |                 |
-                     \-----/    \-----------------/
+                      |     ^    ^                   |
+                      |     |    |                   |
+                      \-----/    \-------------------/
 ....
 endif::[]
 // NOTE: if the diagram has been changed, go to kroki.io paste the new diagram description in and copy generated URL into the following image reference. The pointer may need to be adjusted a little bit at kroki...
 
-ifdef::env-github[image::https://kroki.io/ditaa/svg/eNoLLkksSc1NzSspVnjUsPNRx6SQxKScVB0FbQUww_BRw65X8zq5uBTQQA2EisMlUYNLIkYXF4jB0IKqVhtVNXZb8IEa0rWEQbSA9Sg5BgT4KClkpgBDCxhWmSnAsFFwy8xLAXN0EAGmEAwPVKAUNEDhsnpcXHicBwxSOIEmjV9bDRKbGG3QsNXHESf6XAA9YG92[2-pass like APPL Statements rule affix flow]]
+ifdef::env-github[image::https://kroki.io/ditaa/svg/eNoLLkksSc1NzSspVnjUsPNRx6SQxKScVB0FbQUww_BRw65X8zq5uBTQQA2EisMlUYNLIkYXH4jB0IZfPVAHdtsIgRrytIVBtIH1KTkGBPgoKWSmAEMPGHaZKcCwUnDLzEsBc3QQAagQDA9koBQ0gOGyelxceJyoEAcn0KXxaqtBCnKitEHCWR9XkOsDAMIScdY=[2-pass like APPL Statements rule affix flow]]
 
 In the background another evaluator generator is applied, because the simple one-pass like evaluator generator SLEAG is not sufficient anymore. Instead the Single-Sweep evaluator generator is applied as it is seen in the following console trace:
 
@@ -374,8 +374,8 @@ However, it is not necessary to run the compiler generator by hand every time th
 [console]
 ====
   gitpod /workspace/gamma (tutorial-examples) $ cd build/
-  gitpod /workspace/gamma/build (tutorial-examples) $ ./DeclAppl ../test/decl-appl/test3
+  gitpod /workspace/gamma/build (tutorial-examples) $ ./DeclAppl ../test/decl-appl/test2
   info: DeclAppl compiler (generated with epsilon)
-  aba ; ab ; 
+  ba ; ab ; 
   gitpod /workspace/gamma/build (tutorial-examples) $
 ====
