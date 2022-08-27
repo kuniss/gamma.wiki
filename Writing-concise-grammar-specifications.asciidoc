@@ -42,9 +42,9 @@ In the link:https://github.com/kuniss/gamma/blob/tutorial-examples/example/decl-
 
 ----
 Statements:
-  "DECL" ident Statements.
+  "DECL" id Statements.
 Statements:
-  "APPL" ident Statements.
+  "APPL" id Statements.
 Statements: .
 ----
 
@@ -52,9 +52,9 @@ Making it a hyper grammar rule by adding affix parameters, it became
 
 ----
 Statements<- Table, + Table1>: 
-    "DECL" ident<id> Statements<id ";" Table, Table1>.
+    "DECL" id<id> Statements<id ";" Table, Table1>.
 Statements<- Table, + Table1>:
-    "APPL" ident<id> Find<id, Table> Statements<Table, Table1>.
+    "APPL" id<id> Find<id, Table> Statements<Table, Table1>.
 Statements <- Table, + Table>: .
 ----
 
@@ -64,8 +64,8 @@ The original BNF rules can also be noted in BNF as alternatives in one rule, wha
 
 ----
 Statements:
-    "DECL" ident Statements.
-  | "APPL" ident Statements.
+    "DECL" id Statements.
+  | "APPL" id Statements.
   |
   .
 ----
@@ -75,9 +75,9 @@ For a corresponding hyper grammar rule with alternatives the left hand side affi
 ----
 Statements:
     | <- Table, + Table1>
-        "DECL" ident<id> Statements<id ";" Table, Table1>.
+        "DECL" id<id> Statements<id ";" Table, Table1>.
     | <- Table, + Table1>
-        "APPL" ident<id> Statements<Table, Table1>.
+        "APPL" id<id> Statements<Table, Table1>.
     | <- Table, + Table> 
     .
 ----
@@ -97,9 +97,9 @@ DeclAppl:
   Statements.
     
 Statements:
-  "DECL" ident Statements.
+  "DECL" id Statements.
 Statements:
-  "APPL" ident Statements.
+  "APPL" id Statements.
 Statements: .
 ----
 
@@ -107,8 +107,8 @@ In EBNF The _Statements_ rules can be written down in a more concise way as one 
 
 ----
 Statements:
-        { "DECL" ident
-        | "APPL" ident
+        { "DECL" id
+        | "APPL" id
         } 
         .
 ----
@@ -121,9 +121,9 @@ DeclAppl <+ Table>:
 .
     
 Statements<- Table, + Table1>:
-   "DECL" ident<id> Statements<id ";" Table, Table1>.
+   "DECL" id<id> Statements<id ";" Table, Table1>.
 Statements<- Table, + Table1>:
-   "APPL" ident<id> Statements<Table, Table1>.
+   "APPL" id<id> Statements<Table, Table1>.
 Statements <- Table, + Table>: .    
 ----
 
@@ -135,10 +135,10 @@ The single affix parameter at the final, empty word deriving _Statement_ rule wh
 Statements<- Table, + Table1>:
     <Table, Table1>
         { <- Table, + Table1>
-            'DECL' ident<id>
+            'DECL' id<id>
             <id ';' Table, Table1>
         | <- Table, + Table1>
-            'APPL' ident<id>
+            'APPL' id<id>
             <Table, Table1>
         } <- Table, + Table>.
 ----
@@ -157,10 +157,10 @@ Of course, the rule's left hand side affix parameter and the first affix paramet
 DeclAppl <+ Table>:
     <, Table>
         { <- Table, + Table1>
-            'DECL' ident<id>
+            'DECL' id<id>
             <id ';' Table, Table1>
         | <- Table, + Table1>
-            'APPL' ident<id>
+            'APPL' id<id>
             <Table, Table1>
         } <- Table, + Table>.
 ----
