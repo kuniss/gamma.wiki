@@ -44,6 +44,7 @@ For details, see the according diploma thesis by <<Kuniss>>.
 For the last two evaluator approaches also another parser generator may be used, e.g. a LALR(1) parser generator, as a pars tree is required. +
 A LALR(1) parser generator is currently under development for _Gamma_. 
 
+== References
 
 [[DeWeKaKr]] J. Demuth, S. Weber, S. Kannapinn, M. Kröplin: link:https://github.com/linkrope/gamma/blob/assets/doc/epsilon-red-series.german.pdf[Echte Compilergenerierung - Effiziente Implementierung einer abgeschlossenen Theorie] link:https://github.com/linkrope/gamma/blob/assets/doc/epsilon-red-series.adoc[[True Compiler Generation]]
 aus der Reihe Forschungsberichte des FB Informatik, Bericht 1997/6
