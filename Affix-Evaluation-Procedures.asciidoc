@@ -1,1 +1,55 @@
-TODO
+:author: Denis Kuniß
+:toc:
+
+The main power of compiler generators for Extended Affix Grammars come from the implemented affix evaluation procedures.
+
+The _Gamma_ compiler generator has 3 alternative implementations with increasing power (regarding the grammars they are able to process):
+
+- LEAG evaluator
+- Single Sweep evaluator
+- SOAG evaluator
+
+The _Gamma_ compiler generator is able to determine the best evaluator approach to be applied, starting from the simplest but fastest LEAG evaluator and proceeding with the more powerful ones, if needed.   
+
+== The LEAG evaluator
+
+Given that the hyper grammar rules are left-defining, the parser and evaluator can be merged if the LL(1) parser generator is used. In this case, true one-pass compilers can be generated following the archetype of efficient compilers, which are based on recursive descent parsers. For that, the code for the computation of the parameter values is inserted into the procedures of the parser.
+
+Additionally, by restricting grammars to fulfill the Strong LEAG condition, EBNF operations for repetitions can be implemented very efficiently as loops at the generated recursive descent parser.
+
+For details on the (S)LEAG condition and the LEAG evaluator generator, see the chapter link:https://github.com/linkrope/gamma/blob/assets/doc/epsilon-red-series.adoc#the-generation-of-evaluation-code[The Generation of Evaluation Code] at <<DeWeKaKr>>.
+
+== The Single Sweep evaluator
+
+Some times the affix parameters at the hyper grammar rules needs to be evaluated in a different order than given. However, this would violate the LEAG condition, avoiding the generation of a compiler.
+
+To overcome such situations a Single Sweep evaluator has been implemented in _Gamma_. This affix evaluation procedure tries to find a permutation of the affix parameters such that they become left-defined, i.e., matching the LEAG condition.
+
+However, with that more sophisticated evaluation procedure there is no way to generate an one-pass compiler anymore. Instead, the generated parser must compute a pars tree (derivation tree). The Single Sweep evaluator operates on this pars tree when processing affix parameters computing affix values.
+
+This evaluation approach is very similar to a single-pass compiler with an intermediate internal representation of the pars tree, subsequently followed by a semantic analysis phase traversing this parse tree.
+
+For details on the Single Sweep evaluator generator, see chapter link:https://github.com/linkrope/gamma/blob/assets/doc/epsilon-red-series.adoc#compiler-with-more-powerful-evaluation-methods[Compiler With More Powerful Evaluation Methods] at <<DeWeKaKr>>. 
+
+== The SOAG evaluator
+
+Even if the Single Sweep evaluator approach is quite powerful, it is equivalent to a single visit approach where each pars tree node is visited only once.
+
+However, sometimes a pars tree node needs to be visited multiple times to compute finally all affix values, and thus to perform semantic analysis for a language. Here the most powerful implemented evaluation approach comes into play - Sequentially Orientable Extended Affix Grammars. SOAG grammars are a super set of Oriented Attribute Grammars as defined by Kastens (<<Kastens>>) 
+
+This evaluation approach is similar to a multi-pass compiler. As for the Single Sweep evaluator, a parser created pars tree is required, the affix parameter evaluation is performed on.
+
+For details, see the according diploma thesis by <<Kuniss>>.
+
+For the last two evaluator approaches also another parser generator may be used, e.g. a LALR(1) parser generator, as a pars tree is required. +
+A LALR(1) parser generator is currently under development for _Gamma_. 
+
+
+[[DeWeKaKr]] J. Demuth, S. Weber, S. Kannapinn, M. Kröplin: link:https://github.com/linkrope/gamma/blob/assets/doc/epsilon-red-series.german.pdf[Echte Compilergenerierung - Effiziente Implementierung einer abgeschlossenen Theorie] link:https://github.com/linkrope/gamma/blob/assets/doc/epsilon-red-series.adoc[[True Compiler Generation]]
+aus der Reihe Forschungsberichte des FB Informatik, Bericht 1997/6
+
+[[Kastens]] U.Kastens: Ordered Attribute Grammars. Acta Informatica, 13(3): 229-256, 1980
+
+[[Kuniss]] Denis Kuniß: link:https://github.com/linkrope/gamma/blob/assets/doc/soag/soag-diploma-thesis.german.pdf[Ein Evaluatorgenerator für zwei heuristische Teilklassen
+Sequentiell Orientierbarer Erweiterter Affixgrammatiken] link:https://github.com/linkrope/gamma/blob/assets/doc/soag/soag-diploma-thesis.adoc[[An Evaluator Generator for Two Heuristic Subclasses of
+Sequentially Orientable Extended Affix Grammars]], Diplomarbeit, März 1998
