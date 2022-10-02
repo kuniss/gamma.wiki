@@ -269,7 +269,7 @@ Time to run compiler gnerator...
 
 Just click the following link. It will open a full blown VS code editor in your browser.
 
-link:https://gitpod.io/#https://github.com/kuniss/gamma/blob/strumenta-talk-2021-10/example/expr-bnf.eag[]
+link:https://gitpod.io/#https://github.com/linkrope/gamma/blob/master/example/bnf/expr.eag[]
 
 :note-caption: DISCLAIMER
 NOTE: A free registration at link:https://www.gitpod.io[gitpod.io] is required when following the link!
@@ -277,7 +277,7 @@ NOTE: A free registration at link:https://www.gitpod.io[gitpod.io] is required w
 The compiler generator itself will already be pre-compiled. Just go to the console and run the compiler generator on the `expr-bnf.eag` example source as shown in the following console snapshot.
 
 ====
-    gitpod /workspace/gamma (strumenta-talk-2021-10) $ ./gamma -s example/expr-bnf.eag 
+    gitpod /workspace/gamma (master) $ ./gamma -s example/bnf/expr.eag 
     info: Epsilon 1.02   JoDe/SteWe  22.11.96
     info: SOAG-Evaluatorgenerator 1.06 dk 14.03.98
     info: Analysing Expr
@@ -292,16 +292,16 @@ The compiler generator itself will already be pre-compiled. Just go to the conso
     info: ELL(1) writing Expr
     info: +rc +ct
     dmd Expr.d ExprLex.d -g include/runtime.d src/io.d src/log.d src/epsilon/soag/listacks.d
-    gitpod /workspace/gamma (strumenta-talk-2021-10) $
+    gitpod /workspace/gamma (master) $
 ====
 
 Now, the generated and already compiled compiler is available as `./Expr` executable. It behaves like a Unix command such that input source can just be redirect to it as an input stream:
 
 ====
-    gitpod /workspace/gamma (strumenta-talk-2021-10) $ echo 1 + 0 + 1 | ./Expr 
+    gitpod /workspace/gamma (master) $ echo 1 + 0 + 1 | ./Expr
     info: Expr compiler (generated with epsilon)
     1 ENTER 0 ENTER ADD 1 ENTER ADD 
-    gitpod /workspace/gamma (strumenta-talk-2021-10) $ 
+    gitpod /workspace/gamma (master) $
 ====
 
 The compiler produces the specified output in the RPN target language:

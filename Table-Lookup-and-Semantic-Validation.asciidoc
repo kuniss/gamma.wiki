@@ -190,7 +190,7 @@ But now, time for a Gitpod session!
 
 Just click the following link. It will open a full blown VS code editor in your browser with the compiler generator precompiled.
 
-link:https://gitpod.io/#https://gitpod.io/#https://github.com/kuniss/gamma/blob/tutorial-examples/example/bnf/decl-appl.eag[]
+link:https://gitpod.io/#https://github.com/linkrope/gamma/blob/master/example/bnf/decl-appl.eag[]
 
 :note-caption: DISCLAIMER
 NOTE: A free registration at link:https://www.gitpod.io[gitpod.io] is required when following the link!
@@ -199,7 +199,7 @@ Executing the following command will generate and compile a compiler for our lan
 
 [console]
 ====
-  gitpod /workspace/gamma (tutorial-examples) $ ./gamma -s example/bnf/decl-appl.eag 
+  gitpod /workspace/gamma (master) $ ./gamma -s example/bnf/decl-appl.eag
   info: Epsilon 1.02   JoDe/SteWe  22.11.96
   info: SOAG-Evaluatorgenerator 1.06 dk 14.03.98
   info: Analysing DeclAppl
@@ -214,17 +214,17 @@ Executing the following command will generate and compile a compiler for our lan
   info: ELL(1) writing DeclAppl
   info: +rc +ct
   dmd DeclAppl.d DeclApplLex.d -g include/runtime.d src/io.d src/log.d src/epsilon/soag/listacks.d
-  gitpod /workspace/gamma (tutorial-examples) $
+  gitpod /workspace/gamma (master) $ 
 ====
 
 Now, let the generated compiler run on the example _test/decl-appl/test1_. It should produce the following output:
 
 [console]
 ====
-  gitpod /workspace/gamma (tutorial-examples) $ ./DeclAppl test/decl-appl/test1 
+  gitpod /workspace/gamma (master) $ ./DeclAppl test/decl-appl/test1
   info: DeclAppl compiler (generated with epsilon)
   ba ; ab ; 
-  gitpod /workspace/gamma (tutorial-examples) $
+  gitpod /workspace/gamma (master) $
 ====
 
 Open the file _test/decl-appl/test1_. It just defines the 2 identifiers `ab` and `ba` using `DECL` statements and afterwards applies both using `APPL` statements.
@@ -252,13 +252,13 @@ Now the compilation fails with semantic errors as visible in the following conso
 
 [console]
 ====
-  gitpod /workspace/gamma (tutorial-examples) $ ./DeclAppl test/decl-appl/test2
+  gitpod /workspace/gamma (master) $ ./DeclAppl test/decl-appl/test2
   info: DeclAppl compiler (generated with epsilon)
   error: predicate 'Find' failed
-  ../test/decl-appl/test2:6:1 DECL ba
-                              ^
+  test/decl-appl/test2:6:1 DECL ba
+                           ^
   info: errors detected: 1
-  gitpod /workspace/gamma (tutorial-examples) $
+  gitpod /workspace/gamma (master) $
 ====
 
 The `Find` predicate fails as it cannot find the declared identifier `ba` because it is added to the symbol table by a later `DECL` statements.
@@ -344,7 +344,7 @@ In the background another evaluator generator is applied, because the simple one
 
 [console]
 ====
-  gitpod /workspace/gamma (tutorial-examples) $ ./gamma -s example/decl-appl-bnf.eag 
+  gitpod /workspace/gamma (master) $ ./gamma -s example/bnf/decl-appl.eag
   info: Epsilon 1.02   JoDe/SteWe  22.11.96
   info: SOAG-Evaluatorgenerator 1.06 dk 14.03.98
   info: Analysing DeclAppl
@@ -355,8 +355,8 @@ In the background another evaluator generator is applied, because the simple one
   info: DeclAppl grammar is ELL(1)
   info: SLAG testing DeclAppl
   error: not left-defining
-  example/decl-appl-bnf.eag:17:27     Statements<- Table, + Table1>:
-                                                            ^
+  example/bnf/decl-appl.eag:12:23 Statements<- Table, + Table1>:
+                                                        ^
   info: DeclAppl grammar is no LAG
   info: single-sweep testing DeclAppl
   info: DeclAppl grammar is single sweep
@@ -366,16 +366,18 @@ In the background another evaluator generator is applied, because the simple one
   info: ELL(1) writing parser of DeclAppl
   info: -rc -ct
   dmd DeclAppl.d DeclApplEval.d DeclApplLex.d -g include/runtime.d src/io.d src/log.d src/epsilon/soag/listacks.d
-  gitpod /workspace/gamma (tutorial-examples) $
+  gitpod /workspace/gamma (master) $
 ====
 
 However, it is not necessary to run the compiler generator by hand every time the grammar has been changed. If the EAG Language Extension Pack is installed (can be obtained from link:https://marketplace.visualstudio.com/items?itemName=Grammarcraft.epsilon-eag-extension-pack[VS Code Marketplace] or from link:https://open-vsx.org/extension/grammarcraft/epsilon-eag-extension-pack[Eclipse OpenVSX Registry] for Gitpod) then you will find the ready-to-run compiler at the _build_ directory, such that the following can be done:
 
 [console]
 ====
-  gitpod /workspace/gamma (tutorial-examples) $ cd build/
-  gitpod /workspace/gamma/build (tutorial-examples) $ ./DeclAppl ../test/decl-appl/test2
+  gitpod /workspace/gamma (master) $ cd build/
+  gitpod /workspace/gamma/build (master) $ ./DeclAppl ../test/decl-appl/test2
   info: DeclAppl compiler (generated with epsilon)
   ba ; ab ; 
-  gitpod /workspace/gamma/build (tutorial-examples) $
+  gitpod /workspace/gamma/build (master)  $
 ====
+
+This helps to keep the grammar development feedback cycle short.

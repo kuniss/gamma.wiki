@@ -324,7 +324,7 @@ The grammar with affixes in parentheses is called *_Hyper Grammar_*.
 
 Time to get the compiler generator to run on our example.
 
-The BNF like grammar of our 2-level grammar language given in the _Gamma_ grammar language notation may be looked up at link:https://github.com/kuniss/gamma/blob/strumenta-talk-2021-10/example/abc-bnf.eaglink[abc-bnf.eag]. It has the following content:
+The BNF like grammar of our 2-level grammar language given in the _Gamma_ grammar language notation may be looked up at link:https://github.com/linkrope/gamma/blob/master/example/bnf/abc.eag[abc-bnf.eag]. It has the following content:
 
 ```
 N = "i" N | .
@@ -376,21 +376,21 @@ In the following we have prepared an online development environment based on lin
 
 Click on the following link and a development environment will be opened with the _Gamma_ compiler generator pre-compiled and the _Gamma_ grammar specification for our _abc_ grammar opened in the editor:  
 
-link:https://gitpod.io/#https://github.com/kuniss/gamma/blob/strumenta-talk-2021-10/example/abc-bnf.eag[]
+link:https://gitpod.io/#https://github.com/linkrope/gamma/blob/master/example/bnf/abc.eag[]
 
 :note-caption: DISCLAIMER
-NOTE: A free registration at ink:https://www.gitpod.io[gitpod.io] is required when following the link!
+NOTE: A free registration at link:https://www.gitpod.io[gitpod.io] is required when following the link!
 
 Executing the following command will generate and compile a compiler for our language as shown in the following console screen shot:
 
 [console]
 ====
-    gitpod /workspace/gamma (strumenta-talk-2021-10) $ ./gamma -s example/abc-bnf.ea
+    gitpod /workspace/gamma (master) $ ./gamma -s example/bnf/abc.eag 
     info: Epsilon 1.02   JoDe/SteWe  22.11.96
     info: SOAG-Evaluatorgenerator 1.06 dk 14.03.98
     info: Analysing S
     info: S grammar is valid
-    info: Analyser: no warnings on S's hyper-non-terminals
+    info: Analyser: no warnings on S's hyper-nonterminals
     info: predicates in S: 0
     info: ELL(1) testing S
     info: S grammar is ELL(1)
@@ -400,7 +400,7 @@ Executing the following command will generate and compile a compiler for our lan
     info: ELL(1) writing S
     info: +rc +ct
     dmd S.d SLex.d -g include/runtime.d src/io.d src/log.d src/epsilon/soag/listacks.d
-    gitpod /workspace/gamma (strumenta-talk-2021-10) $ 
+    gitpod /workspace/gamma (master) $
 ====
 
 The compiler code will be generated in the _build/_ directory with some D source code files and associated tables. It will also compile an executable _S_ what we will invoke on an example to get our compiler run.
@@ -411,10 +411,10 @@ NOTE: _Epsilon_ is the predecessor of _Gamma_ which originally was implemented i
 Let's start with a good case. The compiler executable is a real Unix tool, it accepts piped input. So we can redirect input on the command line directly into the compiler executable invocation:
 
 ====
-    gitpod /workspace/gamma (strumenta-talk-2021-10) $ echo aaabbbccc | ./S
+    gitpod /workspace/gamma (master) $ echo aaabbbccc | ./S
     info: S compiler (generated with epsilon)
     i i i 
-    gitpod /workspace/gamma (strumenta-talk-2021-10) $ 
+    gitpod /workspace/gamma (master) $
 ====
 
 The invocation does not fail with an error. The input "aaabbbccc" is part of our language. As result the compiler issues the compilation result, the number of counted "a", "b" and "c" characters expressed as an equally numbered sequence of "i".
@@ -422,13 +422,13 @@ The invocation does not fail with an error. The input "aaabbbccc" is part of our
 As an example of a sentence not part of the language, we just remove one "c" at the end.
 
 ====
-    gitpod /workspace/gamma (strumenta-talk-2021-10) $ echo aaabbbcc | ./S
+    gitpod /workspace/gamma (master) $ echo aaabbbcc | ./S
     info: S compiler (generated with epsilon)
     error: analysis in C failed
     stdin:2:1 
-            ^
+              ^
     info: errors detected: 1
-    gitpod /workspace/gamma (strumenta-talk-2021-10) $ 
+    gitpod /workspace/gamma (master) $
 ====
 
 The compiler run fails as expected with an error complaining that the (semantic) analysis fails for non-terminal C. Which is correct as the number of "c" characters in the input sequence is not equal to the number "a" and "b" characters.
@@ -438,16 +438,16 @@ NOTE: The "^" character is intended to mark the error position. This works bette
 If we remove another "b" character, we will get 2 errors: 
 
 ====
-    gitpod /workspace/gamma (strumenta-talk-2021-10) $ echo aaabbcc | ./S
+    gitpod /workspace/gamma (master) $ echo aaabbcc | ./S
     info: S compiler (generated with epsilon)
     error: analysis in B failed
     stdin:1:6 aaabbcc
-                ^
+                   ^
     error: analysis in C failed
     stdin:2:1 
-            ^
+              ^
     info: errors detected: 2
-    gitpod /workspace/gamma (strumenta-talk-2021-10) $ 
+    gitpod /workspace/gamma (master) $
 ====
 
 === Semantic checks as affix specifications
