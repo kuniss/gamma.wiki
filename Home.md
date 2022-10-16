@@ -1,3 +1,5 @@
+<img src="https://github.com/linkrope/gamma/blob/assets/doc/images/Greek_lc_gamma.svg" alt="gamma" width="100"/>
+
 ## What Is Gamma?
 
 Gamma is a compiler generator.
