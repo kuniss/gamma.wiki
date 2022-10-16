@@ -10,3 +10,4 @@
 
 [Writing Concise Grammar Specifications](https://github.com/linkrope/gamma/wiki/Writing-concise-grammar-specifications)
 
+[Affix Evaluation Procedures](https://github.com/linkrope/gamma/wiki/Affix-Evaluation-Procedures)
