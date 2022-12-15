@@ -225,6 +225,31 @@ Repetition <+ : L>:
 
 The affix parameters are the same in both specifications but appear on different positions. However, their semantic is the same. The alternatives in the EBNF repetition hyper rule map directly to the BNF-like hyper rules with the same affix parameters.
 
+==== Repetitions as an anonymous non-terminal
+
+If the BNF-like _Repetition_ non-terminal from above is used embedded in another rule (the leading and trailing `'"'` represent arbitrary left and right context), e.g.
+
+----
+RepetitionSubrule <+L>:
+    '"'
+    Repetition <L>
+    '"'.
+----
+
+it may be replaced by its EBNF counter part:
+
+----
+RepetitionSubrule <+L>:
+    '"'
+    <L>
+        { <+ 'a' L: L> 'a' <L>
+        | <+ 'b' L: L> 'b' <L>
+        } <+ : L>
+    '"'.
+----
+
+In that case it is called an _anonymous repetition non-terminal_. The affix parameter list of that anonymous non-terminal is the `<L>` in front of the repetition operation. 
+
 === Options
 
 There are similar concise notations for options, instead of braces `{}`, brackets `[]` are used. Option is a special case of a repetition with one or no repetition. The affix positions are used similar. Just the recursion closure affix before each `|` and the trailing `]` is omitted. 
@@ -266,18 +291,21 @@ Here is an example output from that workspace:
   gitpod /workspace/gamma/build (master) $ 
 ====
 
-==== Optional explained by lowering to BNF
+==== Options explained by lowering to BNF
 
 As before, we want to define the meaning of an EBNF optional operator by giving the semantically equivalent BNF rules. 
 
 The following hyper rule with an optional operation
+
 ----
 Option:
     [ <+ 'a': L> 'a'
     | <+ 'b': L> 'b'
     ] <+ : L>.
 ---- 
+
 is equivalent the following set of BNF-like hyper rules:
+
 ----
 Option <+ 'a': L>:
     'a'.
@@ -288,6 +316,31 @@ Option <+ : L>:
 ----
 
 Again all affix parameters on both representations have the same meaning, the alternatives in the EBNF option hyper rule map directly to the BNF-like hyper rules with the same affix parameters. 
+
+==== Options as an anonymous non-terminal
+
+If the BNF-like _Option_ non-terminal from above is used embedded in another rule (the leading and trailing `'"'` represent arbitrary left and right context), e.g.
+
+----
+OptionSubrule <+ L>:
+    '"'
+    Option <L>
+    '"'.
+----
+
+it may be replaced by its EBNF counter part:
+
+----
+OptionSubrule <+ L>:
+    '"'
+    <L>
+        [ <+ 'a': L> 'a'
+        | <+ 'a': L> 'b'
+        ] <+ : L>
+    '"'.
+----
+
+In that case it is called an _anonymous option non-terminal_. The affix parameter list of that anonymous non-terminal is the `<L>` in front of the option operation. 
 
 === Grouping
 
@@ -346,3 +399,27 @@ Group <+ 'a': L>:
 Group <+ 'b': L>:
     'b'.
 ----
+
+==== Grouping as an anonymous non-terminal
+
+If the BNF-like _Group_ nonterminal from above is used embedded in another rule (the leading and trailing `'"'` represent arbitrary left and right context), e.g.
+
+----
+GroupSubrule <+ L>:
+    '"'
+    Group <L>
+    '"'.
+----
+
+it may be replaced by its EBNF counter part:
+----
+GroupSubrule <+ L>:
+    '"'
+    <L>
+        ( <+ 'a': L> 'a'
+        | <+ 'b': L> 'b'
+        )
+    '"'.
+----
+
+In that case it is called an _anonymous group non-terminal_. The affix parameter list of that anonymous non-terminal is the `<L>` in front of the grouping operation. 
