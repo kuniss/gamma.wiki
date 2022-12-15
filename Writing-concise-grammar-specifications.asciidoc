@@ -38,7 +38,7 @@ DeclAppl <+ Table1>:
 
 == Left side affix in rule alternatives
 
-In the link:https://github.com/kuniss/gamma/blob/tutorial-examples/example/decl-appl-bnf.eag[DECL/APPL language] the _Statements_ rules were originated from the following BNF grammar rules.
+In the link:https://github.com/linkrope/gamma/blob/master/example/bnf/decl-appl.eag[DECL/APPL language] the _Statements_ rules were originated from the following BNF grammar rules.
 
 ----
 Statements:
@@ -58,7 +58,7 @@ Statements<- Table, + Table1>:
 Statements <- Table, + Table>: .
 ----
 
-as seen in the link:https://github.com/kuniss/gamma/blob/tutorial-examples/example/decl-appl-bnf.eag[example/decl-appl-bnf.eag] grammar file.
+as seen in the link:https://github.com/linkrope/gamma/blob/master/example/bnf/decl-appl.eag[example/bnf/decl-appl.eag] grammar file.
 
 The original BNF rules can also be noted in BNF as alternatives in one rule, what is more concise:
 
@@ -84,11 +84,21 @@ Statements:
 
 == EBNF operators
 
-But there is an even more concise grammar specification possible when grammars are specified in the link:https://en.wikipedia.org/wiki/Extended_Backus%E2%80%93Naur_form[Extended Backus Naur Form (EBNF)].
+But there is an even more concise grammar specification possible if grammars are specified in the link:https://en.wikipedia.org/wiki/Extended_Backus%E2%80%93Naur_form[Extended Backus Naur Form (EBNF)].
+
+As hyper rules with EBNF operators are initially hard to cover, especially due to the affix parameters, we try to explain it her in two different approaches: First, by an example where the semantic of the specified language is quite clear and the reader may derive the semantic of EBNF operators and their associated affix parameters from accompanying explanation. Second, defining the meaning of an EBNF hyper rule example by the lowering in a corresponding BNF hyper rule example.
+
+For the second approach, the EBNF rules may be found at link:https://github.com/linkrope/gamma/blob/master/example/ebnf.eag[example/ebnf.eag]. Whereas the corresponding, equally named BNF hyper rule may be found at link:https://github.com/linkrope/gamma/blob/master/example/bnf/ebnf.eag[example/bnf/ebnf.eag].
 
 NOTE: EBNF operator are only available for hyper grammar rules, not for meta grammar rules!
 
 === Repetitions
+
+Repetitions are used quite often in formal language grammars. They become quite handy where a list of an undefined length needs to be defined, e.g. parameter lists or statement lists.
+
+The challenge for hyper rules is to get all the needed affix parameters in and to understand their referential semantics. 
+
+==== Repetitions explained by examples
 
 The BNF rules for the DECL/APPL language are as follows, including the _Statements_ rules from above.
 
@@ -113,7 +123,7 @@ Statements:
         .
 ----
 
-When looking into the BNF-like hyper rule, there are a lot of affix parameters to be distributed if we want to annotate that EBNF rule with affix parameters. Here are the original BNF-like rules, including the start non-terminal _DeclAppl_ and including the _Find_ predicate:
+When looking into the BNF-like hyper rule, there are a lot of affix parameters to be distributed if we want to annotate that EBNF rule with affix parameters. Here are the original BNF-like rules, including the start non-terminal _DeclAppl_ but excluding the _Find_ predicate (which is not important in this context):
 
 ----
 DeclAppl <+ Table>:
@@ -127,8 +137,8 @@ Statements<- Table, + Table1>:
 Statements <- Table, + Table>: .    
 ----
 
-First, every affix parameter list will occur somewhere in the EBNF-like rule. The affix parameters of the rule's left hand sides get moved in front of every alternative, means, behind the leading `{` and behind each `|`.
-The affix parameters after the recursive _Statements_ application gets moved to the end of each EBNF alternative before the subsequent `|` and the trailing `}`. 
+First, every affix parameter list from the BNF-like hyper rules will occur somewhere in the EBNF-like hyper rule. The affix parameters of the hyper rule's left hand sides get moved into the front of every alternative, means, behind the leading `{` or behind each `|`.
+The affix parameters after the recursive _Statements_ application gets moved to the end of each EBNF alternative before the subsequent `|` or the trailing `}`. 
 The single affix parameter at the final, empty word deriving _Statement_ rule which finalizes the recursion gets moved behind the final trailing `}`. Here is the resulting EBNF hyper rule: 
 
 ----
@@ -143,15 +153,36 @@ Statements<- Table, + Table1>:
         } <- Table, + Table>.
 ----
 
-Try to think of the affix parameters in the sense of affix data flows as we know it from method parameters: The first _Table_ affix parameter at _Statements_ non-terminal at left hand side of the rule is flowing to the first _Table_  parameter at affix parameter list before the `{` as both are defined as input affix (`-`). The value of _Table1_ affix variable is flowing from the second affix parameter in front of `{` to the output (`+`) affix parameter _Table1_ at the _Statements_ affix parameter list.
+Try to think of the affix parameters in the sense of affix data flows as we know it from method parameters: The value of the first _Table_ affix parameter at _Statements_ non-terminal at left hand side of the rule is flowing to the first _Table_  parameter at affix parameter list before the `{` as both are defined as input affix (`-`). The value of _Table1_ affix variable is flowing from the second affix parameter in front of `{` to the output (`+`) affix parameter _Table1_ at the _Statements_ affix parameter list.
 
-The curly braces `{}` however open a new name space for affix variables, one per alternative. This mean, first name space starts from the opening curly brace `{` and ends at the subsequent pipe alternative operator `|`. The second name space starts at this pipe alternative operator and goes until the final closing brace `}`. The last name space covers the affix parameter list behind the closing brace.
+The curly braces `{}` however open new name spaces for affix variables, one per alternative. This mean, first name space starts from the opening curly brace `{` and ends at the subsequent pipe alternative operator `|`. The second name space starts at this pipe alternative operator and goes until the final closing brace `}`. The last name space covers the affix parameter list behind the closing brace. Hence, the _Table1_ affix variable at the first alternative is not the same as the _Table1_ affix variable at the second alternative, especially they are not required to hold the same affix value. Both could have an different index and the semantic of the whole EBNF rule would be the same. 
 
-E.g. the `DECL` alternative: Here, the _Table_'s affix value flows into the affix form of the first affix parameter `id ';' Table` just before the pipe operator synthesizing a new affix value. Secondly, the value of the `id` affix variable is flowing from _ident_ hyper non-terminal to the same affix form _Table_ is flowing in. Finally, the value of the _Table1_ affix variable coming out from recursion affix parameter before the pipe alternative operator is flowing upwards into the output affix parameter _Table1_ at the _Statements_ non-terminal on the left hand side of the rule. 
+E.g. the `DECL` alternative: 
+----
+        { <- Table, + Table1>
+            'DECL' id<id>
+            <id ';' Table, Table1>
+        |
+----
+Here, the _Table_'s affix value flows into the affix form of the first affix parameter `id ';' Table` just before the pipe operator synthesizing a new affix value. Secondly, the value of the `id` affix variable is flowing from _id_ hyper non-terminal to the same affix form _Table_ is flowing in. Finally, the value of the _Table1_ affix variable coming out from recursion affix parameter before the pipe alternative operator is flowing upwards into the output affix parameter _Table1_ at the affix parameter declaration for this alternative behind the `{` opening brace. 
 
 The affix value flow for the `APPL` alternative is very similar. While at the final recursion closure affix parameters `< - Table, + Table>` behind the closing brace is just passing the incoming _Table_ affix value into the outgoing _Table_ affix variable.
 
-Of course, the rule's left hand side affix parameter and the first affix parameter before the `{` look redundant. And in fact, they are. This construct is called a _named EBNF operator_. Sometimes it make sense have it explicitly specified, e.g in case of naming a concept explicitly or, if it is reused at several rules. But if not, like here, it can be written even more concise by eliminating the _Statements_ non-terminal completely and make it an anonymous non-terminal at the referencing rule, here at the _DeclAppl_ rule:
+Of course, the rule's left hand side affix parameter and the first affix parameter before the `{` look redundant. And in fact, they are. It can be written as follows:
+----
+Statements: 
+    { <- Table, + Table1>
+        'DECL' id <id>
+        NotAlreadyDeclared  <id, Table>
+        <id ';' Table, Table1>
+    | <- Table, + Table1>
+        'APPL' id <id>
+        Declared <id, Table>
+        <Table, Table1>
+    } <- Table, + Table>.
+
+----
+This construct is called a _named EBNF operator_. Sometimes it make sense having it explicitly specified, e.g in case of naming a concept explicitly or, if it is reused at several rules. But if not, like here, it can be written even more concise by eliminating the _Statements_ non-terminal completely and make it an anonymous non-terminal at the referencing rule, right at the _DeclAppl_ rule:
 
 ----
 DeclAppl <+ Table>:
@@ -167,77 +198,151 @@ DeclAppl <+ Table>:
 
 Here, the initial value originally passed as affix to the _Statements_ non-terminal at the _DeclAppl_ rule becomes the input affix to the anonymous non-terminal representing the EBNF operation.
 
-An example of the DECL/APPL language can be examined at the following Gitpod workspace: https://gitpod.io/#https://github.com/kuniss/gamma/blob/tutorial-examples/example/decl-appl.eag[]. Please not, that contains additional predicates _Declared_, NotAlreadyDeclared_, and _Find_ for semantic checks which have been let out here for tutorial reasons. 
+An example of the DECL/APPL language can be examined at the following Gitpod workspace: https://gitpod.io/#https://github.com/linkrope/gamma/blob/master/example/decl-appl.eag[]. Please not, that it contains the additional predicates _Declared_, NotAlreadyDeclared_, and _Find_ for semantic checks which have been let out here for tutorial reasons. 
+
+NOTE: The generation of the compiler runs automatically when the according EAG file has been opened. Normally, the deep Gitpod link from above should open it implicitly. 
+The generated and compiled compiler executable is accessible under the `build` directory. 
+
+
+==== Repetition explained by lowering to BNF
+
+As said before, repetitions, as an EBNF operation, can be defined and may be understood through their BNF counterparts. E.g., the EBNF hyper rule
+----
+Repetition:
+    { <+ 'a' L: L> 'a' <L>
+    | <+ 'b' L: L> 'b' <L>
+    } <+ : L>.
+----
+is equal to the BNF hyper rules 
+----
+Repetition <+ 'a' L: L>:
+    'a' Repetition <L>.
+Repetition <+ 'b' L: L>:
+    'b' Repetition <L>.
+Repetition <+ : L>:
+    .
+----
+
+The affix parameters are the same in both specifications but appear on different positions. However, their semantic is the same. The alternatives in the EBNF repetition hyper rule map directly to the BNF-like hyper rules with the same affix parameters.
 
 === Options
 
-There are similar concise notations for options. As option is a special case of repetition with one or zero repetitions, the affix positions are used similar. Just the recursion closure affix before each `|` and the trailing `}` is omitted.
+There are similar concise notations for options, instead of braces `{}`, brackets `[]` are used. Option is a special case of a repetition with one or no repetition. The affix positions are used similar. Just the recursion closure affix before each `|` and the trailing `]` is omitted. 
 
-Here is an example for an optional sign, intended to be used in front of a number:
+==== Options explained by example
+
+Here is an example for an optional sign, intended to be used in front of a term:
 
 ----
-Number<+ sign digits: number>: 
-    <sign> [ <+ 'PLUS': sign> '+' | <+ 'MINUS': sign> '-' ] <+ 'PLUS': sign> Digits<digits>.
-  
-sign = 'PLUS' | 'MINUS'.
-number = sign digits .
+SimpleExpr <+ sign>:
+    <sign> [ <+ 'plus': sign> '+' | <+ 'minus': sign> '-' ] <+ 'plus': sign>
+    Term.
 
-digits = ... 
-Digits: ...
+sign = 'plus' | 'minus'.
+
+Term: 'x'.
 ----
 
-The language given here reads an optional plus or minus sign followed by digits. The read in digits are returned as result prepended by `PLUS` or `MINUS` tag. If no sign is given, the value is number is treated like a A number with missing sign in the input is treated as a `PLUS` annotated number. This is specified in the empty optional alternative behind the closing `]` operator. 
+The language accepts only the terms `+ x`, `- x`, and `x` and returns how the term is signed as compilation result. If no sign is given, the term is treated as a positive, c.f. a `plus` is returned as compilation result. This is specified in the empty optional alternative behind the closing `]` operator. _Term_ stands for any, normally more complex right context of the sign symbol.
 
-For a working example try it out at the following Gitpod workspace: https://gitpod.io/#https://github.com/kuniss/gamma/blob/tutorial-examples/example/number.eag[]
+For a working example try it out at the following Gitpod workspace: https://gitpod.io/#https://github.com/linkrope/gamma/blob/master/example/ebnf-option.eag[]
+
+NOTE: The generation of the compiler runs automatically when the according EAG file has been opened. Normally, the deep Gitpod link from above should open it implicitly. 
+The generated and compiled compiler executable is accessible under the `build` directory. 
 
 Here is an example output from that workspace:
 
 [console]
 ====
-  gitpod /workspace/gamma/build (tutorial-examples) $ echo -123456 | ./Number 
-  info: Number compiler (generated with epsilon)
-  MINUS 123456 
-  gitpod /workspace/gamma/build (tutorial-examples) $ echo +123456 | ./Number 
-  info: Number compiler (generated with epsilon)
-  PLUS 123456 
-  gitpod /workspace/gamma/build (tutorial-examples) $ echo 123456 | ./Number 
-  info: Number compiler (generated with epsilon)
-  PLUS 123456 
+  gitpod /workspace/gamma/build (master) $ echo - x | ./SimpleExpr 
+  info: SimpleExpr compiler (generated with epsilon)
+  minus 
+  gitpod /workspace/gamma/build (master) $ echo + x | ./SimpleExpr 
+  info: SimpleExpr compiler (generated with epsilon)
+  plus 
+  gitpod /workspace/gamma/build (master) $ echo x | ./SimpleExpr 
+  info: SimpleExpr compiler (generated with epsilon)
+  plus 
+  gitpod /workspace/gamma/build (master) $ 
 ====
+
+==== Optional explained by lowering to BNF
+
+As before, we want to define the meaning of an EBNF optional operator by giving the semantically equivalent BNF rules. 
+
+The following hyper rule with an optional operation
+----
+Option:
+    [ <+ 'a': L> 'a'
+    | <+ 'b': L> 'b'
+    ] <+ : L>.
+---- 
+is equivalent the following set of BNF-like hyper rules:
+----
+Option <+ 'a': L>:
+    'a'.
+Option <+ 'b': L>:
+    'b'.
+Option <+ : L>:
+    .
+----
+
+Again all affix parameters on both representations have the same meaning, the alternatives in the EBNF option hyper rule map directly to the BNF-like hyper rules with the same affix parameters. 
 
 === Grouping
 
-Grouping is especially intended to group alternatives in more complex rules, where on of them is mandatory to be chosen. As an example, let's in our previous _Number_ example being the leading sign not optional but mandatory, either a minus or a plus must be given.
+Grouping is especially intended to group alternatives in more complex rules, where one of them is mandatory to be chosen. 
+
+==== Grouping explained by example
+
+As an example, let's specify a reduced expression language where terms can be combined by an operation.
 
 ----
-SignedNumber<+ sign digits: number>: 
-    <sign> ( <+ 'PLUS': sign> '+' | <+ 'MINUS': sign> '-' ) Digits<digits>.
-  
-sign = 'PLUS' | 'MINUS'.
-number = sign digits .
+Expr <+ op>:
+    Term
+    <op> ( <+ 'addition': op> '+' | <+ 'subtraction': op> '-' )
+    Term.
 
-digits = ... 
-Digits: ...
+op = 'addition' | 'subtraction'.
+
+Term: 'x'.
 ----
 
-Again, you may try this out in a working Gitpod workspace: https://gitpod.io/#https://github.com/kuniss/gamma/blob/tutorial-examples/example/signed-number.eag[]
+The language accepts only the expressions `x + x` and `x - x` and returns as compilation result whether the expression is an addition or a subtraction. _Term_ stands for any, normally more complex left and right context for the specified operation rule.
 
-The same input as before will now cause one times a syntax error because the sign is not optional anymore:
+Again, you may try this out in a working Gitpod workspace: https://gitpod.io/#https://github.com/linkrope/gamma/blob/master/example/ebnf-grouping.eag[]. 
+
+NOTE: The generation of the compiler runs automatically when the according EAG file has been opened. Normally, the deep Gitpod link from above should open it implicitly. 
+The generated and compiled compiler executable is accessible under the `build` directory. 
+
+Here is an example output from that workspace:
 
 [console]
 ====
-  gitpod /workspace/gamma/build (tutorial-examples) $ echo -123456 | ./SignedNumber 
-  info: SignedNumber compiler (generated with epsilon)
-  MINUS 123456 
-  gitpod /workspace/gamma/build (tutorial-examples) $ echo +123456 | ./SignedNumber 
-  info: SignedNumber compiler (generated with epsilon)
-  PLUS 123456 
-  gitpod /workspace/gamma/build (tutorial-examples) $ echo 123456 | ./SignedNumber 
-  info: SignedNumber compiler (generated with epsilon)
-  error: syntax error, expected: +, -
-  stdin:1:1 123456
-            ^
-  info: errors detected: 1
-  gitpod /workspace/gamma/build (tutorial-examples) $
+  gitpod /workspace/gamma/build (master) $ echo x + x | ./Expr 
+  info: Expr compiler (generated with epsilon)
+  addition 
+  gitpod /workspace/gamma/build (master) $ echo x - x | ./Expr 
+  info: Expr compiler (generated with epsilon)
+  subtraction 
+  gitpod /workspace/gamma/build (master) $
 ====
 
+==== Grouping explained by lowering to BNF
+
+Also here, we want to defined the semantics of the EBNF grouping operator by lowering it to the corresponding BNF-like hyper rule.
+
+The EBNF group rule
+----
+Group:
+    ( <+ 'a': L> 'a'
+    | <+ 'b': L> 'b'
+    ).
+----
+is equivalent to 
+----
+Group <+ 'a': L>:
+    'a'.
+Group <+ 'b': L>:
+    'b'.
+----
