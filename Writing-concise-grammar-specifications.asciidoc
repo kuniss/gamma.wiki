@@ -38,7 +38,7 @@ DeclAppl <+ Table1>:
 
 == Left side affix in rule alternatives
 
-In the link:https://github.com/linkrope/gamma/blob/master/example/bnf/decl-appl.eag[DECL/APPL language] the _Statements_ rules were originated from the following BNF grammar rules.
+In the link:https://github.com/linkrope/gamma/blob/wiki-1.0.0/example/bnf/decl-appl.eag[DECL/APPL language] the _Statements_ rules were originated from the following BNF grammar rules.
 
 ----
 Statements:
@@ -58,7 +58,7 @@ Statements<- Table, + Table1>:
 Statements <- Table, + Table>: .
 ----
 
-as seen in the link:https://github.com/linkrope/gamma/blob/master/example/bnf/decl-appl.eag[example/bnf/decl-appl.eag] grammar file.
+as seen in the link:https://github.com/linkrope/gamma/blob/wiki-1.0.0/example/bnf/decl-appl.eag[example/bnf/decl-appl.eag] grammar file.
 
 The original BNF rules can also be noted in BNF as alternatives in one rule, what is more concise:
 
@@ -88,7 +88,7 @@ But there is an even more concise grammar specification possible if grammars are
 
 As hyper rules with EBNF operators are initially hard to cover, especially due to the affix parameters, we try to explain it her in two different approaches: First, by an example where the semantic of the specified language is quite clear and the reader may derive the semantic of EBNF operators and their associated affix parameters from accompanying explanation. Second, defining the meaning of an EBNF hyper rule example by the lowering in a corresponding BNF hyper rule example.
 
-For the second approach, the EBNF rules may be found at link:https://github.com/linkrope/gamma/blob/master/example/ebnf.eag[example/ebnf.eag]. Whereas the corresponding, equally named BNF hyper rule may be found at link:https://github.com/linkrope/gamma/blob/master/example/bnf/ebnf.eag[example/bnf/ebnf.eag].
+For the second approach, the EBNF rules may be found at link:https://github.com/linkrope/gamma/blob/wiki-1.0.0/example/ebnf.eag[example/ebnf.eag]. Whereas the corresponding, equally named BNF hyper rule may be found at link:https://github.com/linkrope/gamma/blob/wiki-1.0.0/example/bnf/ebnf.eag[example/bnf/ebnf.eag].
 
 NOTE: EBNF operator are only available for hyper grammar rules, not for meta grammar rules!
 
@@ -198,7 +198,7 @@ DeclAppl <+ Table>:
 
 Here, the initial value originally passed as affix to the _Statements_ non-terminal at the _DeclAppl_ rule becomes the input affix to the anonymous non-terminal representing the EBNF operation.
 
-An example of the DECL/APPL language can be examined at the following Gitpod workspace: https://gitpod.io/#https://github.com/linkrope/gamma/blob/master/example/decl-appl.eag[]. Please not, that it contains the additional predicates _Declared_, NotAlreadyDeclared_, and _Find_ for semantic checks which have been let out here for tutorial reasons. 
+An example of the DECL/APPL language can be examined at the following Gitpod workspace: https://gitpod.io/#https://github.com/linkrope/gamma/blob/wiki-1.0.0/example/decl-appl.eag[]. Please not, that it contains the additional predicates _Declared_, NotAlreadyDeclared_, and _Find_ for semantic checks which have been let out here for tutorial reasons. 
 
 NOTE: The generation of the compiler runs automatically when the according EAG file has been opened. Normally, the deep Gitpod link from above should open it implicitly. 
 The generated and compiled compiler executable is accessible under the `build` directory. 
@@ -270,7 +270,7 @@ Term: 'x'.
 
 The language accepts only the terms `+ x`, `- x`, and `x` and returns how the term is signed as compilation result. If no sign is given, the term is treated as a positive, c.f. a `plus` is returned as compilation result. This is specified in the empty optional alternative behind the closing `]` operator. _Term_ stands for any, normally more complex right context of the sign symbol.
 
-For a working example try it out at the following Gitpod workspace: https://gitpod.io/#https://github.com/linkrope/gamma/blob/master/example/ebnf-option.eag[]
+For a working example try it out at the following Gitpod workspace: https://gitpod.io/#https://github.com/linkrope/gamma/blob/wiki-1.0.0/example/ebnf-option.eag[]
 
 NOTE: The generation of the compiler runs automatically when the according EAG file has been opened. Normally, the deep Gitpod link from above should open it implicitly. 
 The generated and compiled compiler executable is accessible under the `build` directory. 
@@ -363,7 +363,7 @@ Term: 'x'.
 
 The language accepts only the expressions `x + x` and `x - x` and returns as compilation result whether the expression is an addition or a subtraction. _Term_ stands for any, normally more complex left and right context for the specified operation rule.
 
-Again, you may try this out in a working Gitpod workspace: https://gitpod.io/#https://github.com/linkrope/gamma/blob/master/example/ebnf-grouping.eag[]. 
+Again, you may try this out in a working Gitpod workspace: https://gitpod.io/#https://github.com/linkrope/gamma/blob/wiki-1.0.0/example/ebnf-grouping.eag[]. 
 
 NOTE: The generation of the compiler runs automatically when the according EAG file has been opened. Normally, the deep Gitpod link from above should open it implicitly. 
 The generated and compiled compiler executable is accessible under the `build` directory. 

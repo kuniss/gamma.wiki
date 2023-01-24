@@ -269,7 +269,7 @@ Time to run compiler gnerator...
 
 Just click the following link. It will open a full blown VS code editor in your browser.
 
-link:https://gitpod.io/#https://github.com/linkrope/gamma/blob/master/example/bnf/expr.eag[]
+link:https://gitpod.io/#https://github.com/linkrope/gamma/blob/wiki-1.0.0/example/bnf/expr.eag[]
 
 :note-caption: DISCLAIMER
 NOTE: A free registration at link:https://www.gitpod.io[gitpod.io] is required when following the link!

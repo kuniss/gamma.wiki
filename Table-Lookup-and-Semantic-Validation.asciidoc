@@ -190,7 +190,7 @@ But now, time for a Gitpod session!
 
 Just click the following link. It will open a full blown VS code editor in your browser with the compiler generator precompiled.
 
-link:https://gitpod.io/#https://github.com/linkrope/gamma/blob/master/example/bnf/decl-appl.eag[]
+link:https://gitpod.io/#https://github.com/linkrope/gamma/blob/wiki-1.0.0/example/bnf/decl-appl.eag[]
 
 :note-caption: DISCLAIMER
 NOTE: A free registration at link:https://www.gitpod.io[gitpod.io] is required when following the link!

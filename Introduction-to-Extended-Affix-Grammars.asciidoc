@@ -324,7 +324,7 @@ The grammar with affixes in parentheses is called *_Hyper Grammar_*.
 
 Time to get the compiler generator to run on our example.
 
-The BNF like grammar of our 2-level grammar language given in the _Gamma_ grammar language notation may be looked up at link:https://github.com/linkrope/gamma/blob/master/example/bnf/abc.eag[abc-bnf.eag]. It has the following content:
+The BNF like grammar of our 2-level grammar language given in the _Gamma_ grammar language notation may be looked up at link:https://github.com/linkrope/gamma/blob/wiki-1.0.0/example/bnf/abc.eag[abc-bnf.eag]. It has the following content:
 
 ```
 N = | '1' N.
@@ -376,7 +376,7 @@ In the following we have prepared an online development environment based on lin
 
 Click on the following link and a development environment will be opened with the _Gamma_ compiler generator pre-compiled and the _Gamma_ grammar specification for our _abc_ grammar opened in the editor:  
 
-link:https://gitpod.io/#https://github.com/linkrope/gamma/blob/master/example/bnf/abc.eag[]
+link:https://gitpod.io/#https://github.com/linkrope/gamma/blob/wiki-1.0.0/example/bnf/abc.eag[]
 
 :note-caption: DISCLAIMER
 NOTE: A free registration at link:https://www.gitpod.io[gitpod.io] is required when following the link!
