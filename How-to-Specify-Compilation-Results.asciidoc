@@ -146,7 +146,8 @@ ExprTail<- Code1, + Code3>:
 ExprTail<- Code, + Code>: .
 ----
 
-The first affix of the _ExprTail_ hyper non-terminal is an input affix due to the "-" sign. This means the value of the affix is consumed inside the rule. You can imagine this like the affix value is "passed in" into the rule from the context of the _ExprTail_'s application in other rules. From that we know that in the hyper rule _Expr_ the value of the affix `Code1` is consumed when _ExprTail_ get applied. Whereas, the affix variable `Code3` gets "returned" to a rule context when _ExprTail_ is applied inside a rule.
+Let's ignore the right hand side of the rules -- that's all right from the colon up to the ending dot -- for now and only examine the affix signature of the hyper non-terminal _ExprTail_ here. It has 2 affix parameters. The first one is an input affix parameter, indicated by the "-" sign. The second one is an output affix parameter, indicated by the "+" sign. The first affix parameter is of the _Code_ domain, the second one is also of the _Code_ domain.
+This means the value of the first affix is consumed inside the rule. You can imagine this like the affix value is "passed in" into the rule from the context of the _ExprTail_'s application in other rules. From that we know that in the hyper rule _Expr_ the value of the affix `Code1` is consumed when _ExprTail_ get applied. Whereas, the affix variable `Code3` gets "returned" to a rule context when _ExprTail_ is applied inside a rule.
 
 Back to the _Expr_ rule.
 
@@ -162,7 +163,7 @@ As the output affix of the _Expr_ hyper non-nonterminal on the rule's left hand 
 
 The result of the compilation is always written out to the console.
 
-Now, while we have understood, how the affix are handled at the start symbol rule, it is valuable step down in grammar and examine the last remaining rule - _ExprTail_.
+Now, while we have understood, how the affix are handled at the start symbol rule, it is valuable step down in grammar and examine the last remaining rule -- _ExprTail_, considering now the right hand side too.
 
 [source]
 ----
@@ -251,7 +252,7 @@ endif::[]
 
 ifdef::env-github[image::https://kroki.io/ditaa/svg/eNpzrSgoUnjUsFNbwTk_JdXo1bxOMONRwy4gk4tLAQHikDk1yJwYXVwgBlkZblADsSgktSgX5BaQAwyBLgAKuQKdF5KYmQMX1oG4EySL4roaTFPjCMgT8oM-AI5LPzQ=[Expr rule affix data flow]]
 
-The the affix data flow per hyper rule form an affix dependency graph which is input to the Evaluator Generator mentioned in the introduction chapter. By sorting the affix dependencies topologically and in case they are cycle free an affix graph traversal can be computed during generation time which makes the compiler run very effectively.  
+The the affix data flow per hyper rule form an affix dependency graph which is input to the Evaluator Generator mentioned in the introduction chapter. By sorting the affix dependencies topologically and in case they are cycle free an affix graph traversal can be computed during generation time which makes the compiler run very efficiently.  
 
 However, the graphs may be more sophisticated than here which requires classes of generators which are able to deal with that graphs. The arbitrary class defines the type of EAG grammar it is able to deal with. The Gamma compiler generator implements 3 different classes of such evaluator generators:
 
@@ -269,39 +270,36 @@ Time to run compiler gnerator...
 
 Just click the following link. It will open a full blown VS code editor in your browser.
 
-link:https://gitpod.io/#https://github.com/linkrope/gamma/blob/wiki-1.0.0/example/bnf/expr.eag[]
+link:https://codespaces.new/linkrope/gamma[]
+
+Or just open the last gamma codespace you have already used before to avoid the gamma compiler generator to be recompiled: https://github.com/codespaces[]
 
 :note-caption: DISCLAIMER
-NOTE: A free registration at link:https://www.gitpod.io[gitpod.io] is required when following the link!
+NOTE: A free registration at GitHub Codespaces is required to run this GitHub Codespace!
 
-The compiler generator itself will already be pre-compiled. Just go to the console and run the compiler generator on the `expr-bnf.eag` example source as shown in the following console snapshot.
+Just go to the console and run the compiler generator on the `expr-bnf.eag` example source as shown in the following console snapshot.
 
 ====
-    gitpod /workspace/gamma (master) $ ./gamma -s example/bnf/expr.eag 
-    info: Epsilon 1.02   JoDe/SteWe  22.11.96
+    @kuniss ➜ /workspaces/gamma (master) $ ./gamma -s example/bnf/expr.eag
     info: SOAG-Evaluatorgenerator 1.06 dk 14.03.98
-    info: Analysing Expr
-    info: Expr grammar is valid
-    info: Analyser: no warnings on Expr's hyper-nonterminals
     info: predicates in Expr: 0
     info: ELL(1) testing Expr
     info: Expr grammar is ELL(1)
+    info: LexGen writing Expr
     info: SLAG testing Expr
     info: Expr grammar is SLAG
-    info: LexGen writing Expr
     info: ELL(1) writing Expr
     info: +rc +ct
-    dmd Expr.d ExprLex.d -g include/runtime.d src/io.d src/log.d src/epsilon/soag/listacks.d
-    gitpod /workspace/gamma (master) $
+    @kuniss ➜ /workspaces/gamma (master) $
 ====
 
 Now, the generated and already compiled compiler is available as `./Expr` executable. It behaves like a Unix command such that input source can just be redirect to it as an input stream:
 
 ====
-    gitpod /workspace/gamma (master) $ echo 1 + 0 + 1 | ./Expr
+    @kuniss ➜ /workspaces/gamma (master) $ echo 1 + 0 + 1 | ./Expr
     info: Expr compiler (generated with epsilon)
     1 ENTER 0 ENTER ADD 1 ENTER ADD 
-    gitpod /workspace/gamma (master) $
+    @kuniss ➜ /workspaces/gamma (master) $
 ====
 
 The compiler produces the specified output in the RPN target language:

@@ -184,47 +184,44 @@ DeclAppl <+ Table>:
 
 The start symbol has an output affix as all _Gamma_ start symbol non-terminals. It takes the constructed table from the output affix of the `Statements` hyper non-terminal. The first affix parameter of the `Statements` hyper non-terminal gets "initialized" with an empty table, therefore the comma comes immediatly after the open paranethesis (`<`).
 
-But now, time for a Gitpod session!
+But now, time for a GitHub Codespace session!
 
 == Running the compiler generator on the example
 
 Just click the following link. It will open a full blown VS code editor in your browser with the compiler generator precompiled.
 
-link:https://gitpod.io/#https://github.com/linkrope/gamma/blob/wiki-1.0.0/example/bnf/decl-appl.eag[]
+link:https://codespaces.new/linkrope/gamma[]
+
+Or just open the last gamma codespace you have already used before to avoid the gamma compiler generator to be recompiled: https://github.com/codespaces[]
 
 :note-caption: DISCLAIMER
-NOTE: A free registration at link:https://www.gitpod.io[gitpod.io] is required when following the link!
+NOTE: A free registration at GitHub Codespaces is required to run this GitHub Codespace!
 
 Executing the following command will generate and compile a compiler for our language as shown in the following console screen shot:
 
 [console]
 ====
-  gitpod /workspace/gamma (master) $ ./gamma -s example/bnf/decl-appl.eag
-  info: Epsilon 1.02   JoDe/SteWe  22.11.96
+  @kuniss ➜ /workspaces/gamma (master) $ ./gamma -s example/bnf/decl-appl.eag
   info: SOAG-Evaluatorgenerator 1.06 dk 14.03.98
-  info: Analysing DeclAppl
-  info: DeclAppl grammar is valid
-  info: Analyser: no warnings on DeclAppl's hyper-nonterminals
   info: predicates in DeclAppl: 1
   info: ELL(1) testing DeclAppl
   info: DeclAppl grammar is ELL(1)
+  info: LexGen writing DeclAppl
   info: SLAG testing DeclAppl
   info: DeclAppl grammar is SLAG
-  info: LexGen writing DeclAppl
   info: ELL(1) writing DeclAppl
   info: +rc +ct
-  dmd DeclAppl.d DeclApplLex.d -g include/runtime.d src/io.d src/log.d src/epsilon/soag/listacks.d
-  gitpod /workspace/gamma (master) $ 
+  @kuniss ➜ /workspaces/gamma (master) $ 
 ====
 
 Now, let the generated compiler run on the example _test/decl-appl/test1_. It should produce the following output:
 
 [console]
 ====
-  gitpod /workspace/gamma (master) $ ./DeclAppl test/decl-appl/test1
+  @kuniss ➜ /workspaces/gamma (master) $ ./DeclAppl test/decl-appl/test1
   info: DeclAppl compiler (generated with epsilon)
   ba ; ab ; 
-  gitpod /workspace/gamma (master) $
+  @kuniss ➜ /workspaces/gamma (master) $
 ====
 
 Open the file _test/decl-appl/test1_. It just defines the 2 identifiers `ab` and `ba` using `DECL` statements and afterwards applies both using `APPL` statements.
@@ -252,19 +249,16 @@ Now the compilation fails with semantic errors as visible in the following conso
 
 [console]
 ====
-  gitpod /workspace/gamma (master) $ ./DeclAppl test/decl-appl/test2
+  @kuniss ➜ /workspaces/gamma (master) $ ./DeclAppl test/decl-appl/test2
   info: DeclAppl compiler (generated with epsilon)
   error: predicate 'Find' failed
-  test/decl-appl/test2:6:1 DECL ba
-                           ^
+  test/decl-appl/test2:4:6 APPL ba
+                                ^
   info: errors detected: 1
-  gitpod /workspace/gamma (master) $
+  @kuniss ➜ /workspaces/gamma (master) $
 ====
 
 The `Find` predicate fails as it cannot find the declared identifier `ba` because it is added to the symbol table by a later `DECL` statements.
-
-:note-caption: DISCLAIMER
-NOTE: Currently, there is an issue with error positions. They are not correct and are pointing to the next symbol after the error which may be several lines below. See according link:https://github.com/linkrope/gamma/issues/6[issue #6] at GitHub.
 
 When we look at the `APPL` _Statement_ rule we see why it behaves that way.
 
@@ -344,40 +338,35 @@ In the background another evaluator generator is applied, because the simple one
 
 [console]
 ====
-  gitpod /workspace/gamma (master) $ ./gamma -s example/bnf/decl-appl.eag
-  info: Epsilon 1.02   JoDe/SteWe  22.11.96
+  @kuniss ➜ /workspaces/gamma (master) $ ./gamma -s example/bnf/decl-appl.eag
   info: SOAG-Evaluatorgenerator 1.06 dk 14.03.98
-  info: Analysing DeclAppl
-  info: DeclAppl grammar is valid
-  info: Analyser: no warnings on DeclAppl's hyper-nonterminals
   info: predicates in DeclAppl: 1
   info: ELL(1) testing DeclAppl
   info: DeclAppl grammar is ELL(1)
+  info: LexGen writing DeclAppl
   info: SLAG testing DeclAppl
   error: not left-defining
-  example/bnf/decl-appl.eag:12:23 Statements<- Table, + Table1>:
+  example/bnf/decl-appl.eag:15:24 Statements <- Table, + Table1>:
                                                         ^
   info: DeclAppl grammar is no LAG
   info: single-sweep testing DeclAppl
   info: DeclAppl grammar is single sweep
-  info: LexGen writing DeclAppl
   info: single-sweep writing DeclAppl
   info: +rc +ct
   info: ELL(1) writing parser of DeclAppl
   info: -rc -ct
-  dmd DeclAppl.d DeclApplEval.d DeclApplLex.d -g include/runtime.d src/io.d src/log.d src/epsilon/soag/listacks.d
-  gitpod /workspace/gamma (master) $
+  @kuniss ➜ /workspaces/gamma (master) $
 ====
 
-However, it is not necessary to run the compiler generator by hand every time the grammar has been changed. If the EAG Language Extension Pack is installed (can be obtained from link:https://marketplace.visualstudio.com/items?itemName=Grammarcraft.epsilon-eag-extension-pack[VS Code Marketplace] or from link:https://open-vsx.org/extension/grammarcraft/epsilon-eag-extension-pack[Eclipse OpenVSX Registry] for Gitpod) then you will find the ready-to-run compiler at the _build_ directory, such that the following can be done:
+However, it is not necessary to run the compiler generator by hand every time the grammar has been changed. If the EAG Language Extension Pack is installed (can be obtained from link:https://marketplace.visualstudio.com/items?itemName=Grammarcraft.epsilon-eag-extension-pack[VS Code Marketplace] or from link:https://open-vsx.org/extension/grammarcraft/epsilon-eag-extension-pack[Eclipse OpenVSX Registry] for Gitpod/Ona/Eclipse Theia) then you will find the ready-to-run compiler at the _build_ directory, such that the following can be done:
 
 [console]
 ====
-  gitpod /workspace/gamma (master) $ cd build/
-  gitpod /workspace/gamma/build (master) $ ./DeclAppl ../test/decl-appl/test2
+  @kuniss ➜ /workspace/gamma (master) $ cd build/
+  @kuniss ➜ /workspace/gamma/build (master) $ ./DeclAppl ../test/decl-appl/test2
   info: DeclAppl compiler (generated with epsilon)
   ba ; ab ; 
-  gitpod /workspace/gamma/build (master)  $
+  @kuniss ➜ /workspace/gamma/build (master)  $
 ====
 
 This helps to keep the grammar development feedback cycle short.

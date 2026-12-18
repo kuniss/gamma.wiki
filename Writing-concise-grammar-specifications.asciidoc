@@ -198,11 +198,7 @@ DeclAppl <+ Table>:
 
 Here, the initial value originally passed as affix to the _Statements_ non-terminal at the _DeclAppl_ rule becomes the input affix to the anonymous non-terminal representing the EBNF operation.
 
-An example of the DECL/APPL language can be examined at the following Gitpod workspace: https://gitpod.io/#https://github.com/linkrope/gamma/blob/wiki-1.0.0/example/decl-appl.eag[]. Please not, that it contains the additional predicates _Declared_, NotAlreadyDeclared_, and _Find_ for semantic checks which have been let out here for tutorial reasons. 
-
-NOTE: The generation of the compiler runs automatically when the according EAG file has been opened. Normally, the deep Gitpod link from above should open it implicitly. 
-The generated and compiled compiler executable is accessible under the `build` directory. 
-
+An example of the DECL/APPL language can be examined at the following link: https://github.com/linkrope/gamma/blob/wiki-1.0.0/example/decl-appl.eag[]. Please not, that it contains the additional predicates _Declared_, NotAlreadyDeclared_, and _Find_ for semantic checks which have been let out here for tutorial reasons. 
 
 ==== Repetition explained by lowering to BNF
 
@@ -270,25 +266,32 @@ Term: 'x'.
 
 The language accepts only the terms `+ x`, `- x`, and `x` and returns how the term is signed as compilation result. If no sign is given, the term is treated as a positive, c.f. a `plus` is returned as compilation result. This is specified in the empty optional alternative behind the closing `]` operator. _Term_ stands for any, normally more complex right context of the sign symbol.
 
-For a working example try it out at the following Gitpod workspace: https://gitpod.io/#https://github.com/linkrope/gamma/blob/wiki-1.0.0/example/ebnf-option.eag[]
-
-NOTE: The generation of the compiler runs automatically when the according EAG file has been opened. Normally, the deep Gitpod link from above should open it implicitly. 
-The generated and compiled compiler executable is accessible under the `build` directory. 
+For a working example try it out on Gitub Codespace using https://github.com/linkrope/gamma/blob/wiki-1.0.0/example/ebnf-option.eag[example/ebnf-option.eag]
 
 Here is an example output from that workspace:
 
 [console]
 ====
-  gitpod /workspace/gamma/build (master) $ echo - x | ./SimpleExpr 
-  info: SimpleExpr compiler (generated with epsilon)
-  minus 
-  gitpod /workspace/gamma/build (master) $ echo + x | ./SimpleExpr 
-  info: SimpleExpr compiler (generated with epsilon)
-  plus 
-  gitpod /workspace/gamma/build (master) $ echo x | ./SimpleExpr 
-  info: SimpleExpr compiler (generated with epsilon)
-  plus 
-  gitpod /workspace/gamma/build (master) $ 
+    @kuniss ➜ /workspaces/gamma (master) $ ./gamma -s example/ebnf-option.eag 
+    info: SOAG-Evaluatorgenerator 1.06 dk 14.03.98
+    info: predicates in SimpleExpr: 0
+    info: ELL(1) testing SimpleExpr
+    info: SimpleExpr grammar is ELL(1)
+    info: LexGen writing SimpleExpr
+    info: SLAG testing SimpleExpr
+    info: SimpleExpr grammar is SLAG
+    info: ELL(1) writing SimpleExpr
+    info: +rc +ct
+    @kuniss ➜ /workspaces/gamma (master) $ echo - x | ./SimpleExpr
+    info: SimpleExpr compiler (generated with epsilon)
+    minus 
+    @kuniss ➜ /workspaces/gamma (master) $ echo + x | ./SimpleExpr
+    info: SimpleExpr compiler (generated with epsilon)
+    plus 
+    @kuniss ➜ /workspaces/gamma (master) $ echo x | ./SimpleExpr
+    info: SimpleExpr compiler (generated with epsilon)
+    plus 
+    @kuniss ➜ /workspaces/gamma (master) $ 
 ====
 
 ==== Options explained by lowering to BNF
@@ -363,22 +366,29 @@ Term: 'x'.
 
 The language accepts only the expressions `x + x` and `x - x` and returns as compilation result whether the expression is an addition or a subtraction. _Term_ stands for any, normally more complex left and right context for the specified operation rule.
 
-Again, you may try this out in a working Gitpod workspace: https://gitpod.io/#https://github.com/linkrope/gamma/blob/wiki-1.0.0/example/ebnf-grouping.eag[]. 
-
-NOTE: The generation of the compiler runs automatically when the according EAG file has been opened. Normally, the deep Gitpod link from above should open it implicitly. 
-The generated and compiled compiler executable is accessible under the `build` directory. 
+Again, you may try this out in a running GitHub Codespace for https://github.com/linkrope/gamma/blob/wiki-1.0.0/example/ebnf-grouping.eag[]. 
 
 Here is an example output from that workspace:
 
 [console]
 ====
-  gitpod /workspace/gamma/build (master) $ echo x + x | ./Expr 
-  info: Expr compiler (generated with epsilon)
-  addition 
-  gitpod /workspace/gamma/build (master) $ echo x - x | ./Expr 
-  info: Expr compiler (generated with epsilon)
-  subtraction 
-  gitpod /workspace/gamma/build (master) $
+    @kuniss ➜ /workspaces/gamma (master) $ ./gamma -s example/ebnf-grouping.eag 
+    info: SOAG-Evaluatorgenerator 1.06 dk 14.03.98
+    info: predicates in Expr: 0
+    info: ELL(1) testing Expr
+    info: Expr grammar is ELL(1)
+    info: LexGen writing Expr
+    info: SLAG testing Expr
+    info: Expr grammar is SLAG
+    info: ELL(1) writing Expr
+    info: +rc +ct
+    @kuniss ➜ /workspaces/gamma (master) $ echo x + x | ./Expr
+    info: Expr compiler (generated with epsilon)
+    addition 
+    @kuniss ➜ /workspaces/gamma (master) $ echo x - x | ./Expr
+    info: Expr compiler (generated with epsilon)
+    subtraction 
+    @kuniss ➜ /workspaces/gamma (master) $
 ====
 
 ==== Grouping explained by lowering to BNF

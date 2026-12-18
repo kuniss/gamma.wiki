@@ -372,82 +372,90 @@ The string `'1' N` is a non-empty affix of the affix type _N_ representing the f
 
 Hyper rule alternatives can also be specified more concisely using the pipe operator as for the meta rule and by using an EBNF formalism. But more about that later, in another article.
 
-In the following we have prepared an online development environment based on link:https://www.gitpod.io[Gitpod]. 
 
-Click on the following link and a development environment will be opened with the _Gamma_ compiler generator pre-compiled and the _Gamma_ grammar specification for our _abc_ grammar opened in the editor:  
+Click on the following link for opening a GitHub Codespace development environment with the _Gamma_ project loaded and open the _Gamma_ grammar specification for our _abc_ grammar:  
 
-link:https://gitpod.io/#https://github.com/linkrope/gamma/blob/wiki-1.0.0/example/bnf/abc.eag[]
+link:https://codespaces.new/linkrope/gamma[]
 
 :note-caption: DISCLAIMER
-NOTE: A free registration at link:https://www.gitpod.io[gitpod.io] is required when following the link!
+NOTE: A free registration at GitHub Codespaces is required to run this GitHub Codespace!
+
+First, the gamma executable needs to be compiled.
+
+[console]
+====
+    @kuniss ➜ /workspaces/gamma (master) $ dub build
+        Warning Invalid source/import path: /workspaces/gamma/build
+        Starting Performing "debug" build using /home/vscode/dlang/ldc-1.41.0/bin/ldc2 for x86_64.
+        Building argparse 2.0.2: building configuration [library]
+        Building gamma 0.6.0+commit.1.g46716db: building configuration [gamma]
+    Pre-build Running commands
+        Warning Invalid source/import path: /workspaces/gamma/build
+        Linking gamma
+    @kuniss ➜ /workspaces/gamma (master) $ 
+====
 
 Executing the following command will generate and compile a compiler for our language as shown in the following console screen shot:
 
 [console]
 ====
-    gitpod /workspace/gamma (master) $ ./gamma -s example/bnf/abc.eag 
-    info: Epsilon 1.02   JoDe/SteWe  22.11.96
+    @kuniss ➜ /workspaces/gamma (master) $ ./gamma -s example/bnf/abc.eag
     info: SOAG-Evaluatorgenerator 1.06 dk 14.03.98
-    info: Analysing S
-    info: S grammar is valid
-    info: Analyser: no warnings on S's hyper-nonterminals
     info: predicates in S: 0
     info: ELL(1) testing S
     info: S grammar is ELL(1)
+    info: LexGen writing S
     info: SLAG testing S
     info: S grammar is SLAG
-    info: LexGen writing S
     info: ELL(1) writing S
     info: +rc +ct
-    dmd S.d SLex.d -g include/runtime.d src/io.d src/log.d src/epsilon/soag/listacks.d
-    gitpod /workspace/gamma (master) $
+    @kuniss ➜ /workspaces/gamma (master) $ 
 ====
 
-The compiler code will be generated in the _build/_ directory with some D source code files and associated tables. It will also compile an executable _S_ what we will invoke on an example to get our compiler run.
+The compiler will be created as executable _S_ what we will invoke on an example to get our compiler run.
+
+Let's start with a good case. The compiler executable is a real Unix tool, it accepts piped input. So we can redirect input on the command line directly into the compiler executable invocation:
 
 :note-caption: NOTE
 NOTE: _Epsilon_ is the predecessor of _Gamma_ which originally was implemented in Modula-2. It's name is still in the code... 
 
-Let's start with a good case. The compiler executable is a real Unix tool, it accepts piped input. So we can redirect input on the command line directly into the compiler executable invocation:
-
+[console]
 ====
-    gitpod /workspace/gamma (master) $ echo aaabbbccc | ./S
+    @kuniss ➜ /workspaces/gamma (master) $ echo aaabbbccc | ./S
     info: S compiler (generated with epsilon)
     1 1 1 
-    gitpod /workspace/gamma (master) $
+    @kuniss ➜ /workspaces/gamma (master) $
 ====
 
 The invocation does not fail with an error. The input "aaabbbccc" is part of our language. As result the compiler issues the compilation result, the number of counted "a", "b" and "c" characters expressed as an equally numbered sequence of "1".
 
 As an example of a sentence not part of the language, we just remove one "c" at the end.
 
+[console]
 ====
-    gitpod /workspace/gamma (master) $ echo aaabbbcc | ./S
+    @kuniss ➜ /workspaces/gamma (master) $ echo aaabbbcc | ./S
     info: S compiler (generated with epsilon)
-    error: analysis in C failed
-    stdin:2:1 
-              ^
+    error: 'N' failed in 'S'
+    unknown position
     info: errors detected: 1
-    gitpod /workspace/gamma (master) $
+    @kuniss ➜ /workspaces/gamma (master) $
 ====
 
-The compiler run fails as expected with an error complaining that the (semantic) analysis fails for non-terminal C. Which is correct as the number of "c" characters in the input sequence is not equal to the number "a" and "b" characters.
+The compiler run fails as expected with an error complaining that the (semantic) analysis for the meta-nonterminal _N_ fails in rule _S_. This is correct as the number of "c" characters in the input sequence is not equal to the number "a" and "b" characters.
 
-NOTE: The "^" character is intended to mark the error position. This works better on real files but not very well on piped input. Ignore it for now, please.
+The error message does not give a position in the input where the error occurs. This is because the input is passed over a pipe which does not have positions.
 
 If we remove another "b" character, we will get 2 errors: 
 
 ====
-    gitpod /workspace/gamma (master) $ echo aaabbcc | ./S
+    @kuniss ➜ /workspaces/gamma (master) $ echo aaabbcc | ./S
     info: S compiler (generated with epsilon)
-    error: analysis in B failed
-    stdin:1:6 aaabbcc
-                   ^
-    error: analysis in C failed
-    stdin:2:1 
-              ^
+    error: 'N' failed in 'S'
+    unknown position
+    error: 'N' failed in 'S'
+    unknown position
     info: errors detected: 2
-    gitpod /workspace/gamma (master) $
+    @kuniss ➜ /workspaces/gamma (master) $
 ====
 
 === Semantic checks as affix specifications
@@ -511,4 +519,5 @@ At the recursion termination case, it is checked whether the empty word has been
 
 That way, the whole sentence of passed-in "1"s gets deconstructed and checked whether for each a corresponding "b" can be counted.
 
+:note-caption: NOTE
 NOTE: This representation of the affix flow semantic and of the hyper rules as methods is a meaningful approach to reason about the grammar specification. However, not all affix dependency graphs created by affix flows can be represented that way and result in a method-like implementation. If possible, the _Gamma_ compiler generator will generate methods in that way. For more sophisticated affix dependency graphs, however, it is able to generate more elaborated affix evaluation mechanisms.
